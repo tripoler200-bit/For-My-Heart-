@@ -225,6 +225,13 @@
       color: #fff0f6;
     }
     .admin-panel.open { display: block; }
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
     .admin-section { border-top: 1px solid rgba(255,255,255,0.12); margin-top: 12px; padding-top: 10px; }
     .admin-panel label { display: block; font-size: 0.8rem; margin-top: 8px; color: #ffd4e5; }
     .admin-panel input[type="text"],
@@ -309,7 +316,13 @@
 
   <button id="adminLockBtn" class="admin-lock" type="button" title="Admin (PIN: 73355)">🔐</button>
   <aside id="adminPanel" class="admin-panel">
-    <strong>Admin Panel</strong>
+    <div class="admin-header">
+      <strong>Admin Panel</strong>
+      <div style="display:flex; gap:6px;">
+        <button id="closeAdminBtn" class="btn btn-ghost" type="button" style="padding:6px 10px;">✕ Close</button>
+        <button id="lockAdminBtn" class="btn btn-ghost" type="button" style="padding:6px 10px;">🔒 Lock</button>
+      </div>
+    </div>
 
     <div class="admin-section">
       <strong>এক ক্লিকে GitHub আপডেট</strong>
@@ -872,6 +885,15 @@
         unlocked = true;
       }
       adminPanel.classList.toggle("open");
+    });
+
+    document.getElementById("closeAdminBtn").addEventListener("click", () => {
+      adminPanel.classList.remove("open");
+    });
+
+    document.getElementById("lockAdminBtn").addEventListener("click", () => {
+      adminPanel.classList.remove("open");
+      unlocked = false;
     });
 
     document.getElementById("toggleQuizVisBtn").addEventListener("click", () => {
