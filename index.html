@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For My Love</title>
+  <style>
+    :root {
+      --accent: #ff4b7d;
+      --accent-2: #ffb347;
+      --bg-tint: #240713;
+      --card-bg: rgba(34, 8, 18, 0.76);
+      --text-color: #fff0f6;
+      --text-opacity: 1;
+      --aura-glow: 0 0 45px rgba(255, 75, 125, 0.38);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text-color);
+      background: radial-gradient(circle at top, var(--bg-tint), #0d0207 78%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+    .bg-media-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-media-layer img,
+    .bg-media-layer video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      opacity: 0.45;
+    }
+    .bg-media-layer.has-image img { display: block; }
+    .bg-media-layer.has-video video { display: block; }
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at top, color-mix(in srgb, var(--bg-tint) 75%, transparent), rgba(10, 2, 6, 0.85));
+    }
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .card {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 560px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: var(--aura-glow);
+      text-align: center;
+      opacity: var(--text-opacity);
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); margin-bottom: 8px; }
+    .subtitle { font-size: 0.98rem; line-height: 1.55; margin-bottom: 18px; opacity: 0.92; }
+    .love-quiz-box {
+      margin: 14px auto 18px;
+      padding: 18px 14px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .love-quiz-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+    .love-quiz-sub { font-size: 0.9rem; min-height: 22px; margin-bottom: 14px; opacity: 0.9; }
+    .quiz-btn-row { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 48px; }
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-yes {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #1e050e;
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    .btn-no {
+      background: rgba(58, 16, 33, 0.92);
+      color: var(--text-color);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      z-index: 50;
+    }
+    .btn-gift {
+      display: none;
+      width: 100%;
+      margin-top: 8px;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #210610;
+      box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-color);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 9px 14px;
+      font-size: 0.86rem;
+    }
+    .audio-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .audio-top, .audio-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .audio-box select {
+      flex: 1 1 190px;
+      max-width: 280px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(25, 6, 14, 0.92);
+      color: #fff;
+      font-size: 0.85rem;
+    }
+    .gift-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 2, 6, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .gift-modal.open { display: flex; }
+    .gift-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 84vh;
+      display: flex;
+      flex-direction: column;
+      background: #220712;
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      border-radius: 22px;
+      padding: 22px 20px;
+      text-align: center;
+      color: var(--text-color);
+    }
+    .gift-scroll {
+      margin: 14px 0 16px;
+      padding-right: 6px;
+      overflow-y: auto;
+      max-height: 58vh;
+      line-height: 1.85;
+      white-space: pre-line;
+      text-align: left;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      font-size: 0.98rem;
+    }
+    .admin-lock {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 120;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(30, 8, 18, 0.92);
+      color: #fff;
+      cursor: pointer;
+    }
+    .admin-panel {
+      position: fixed;
+      right: 16px;
+      bottom: 72px;
+      z-index: 120;
+      width: min(390px, calc(100vw - 32px));
+      max-height: 78vh;
+      overflow-y: auto;
+      background: #1b0610;
+      border: 1px solid rgba(255, 170, 205, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      display: none;
+      text-align: left;
+      color: #fff0f6;
+    }
+    .admin-panel.open { display: block; }
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .admin-section { border-top: 1px solid rgba(255,255,255,0.12); margin-top: 12px; padding-top: 10px; }
+    .admin-panel label { display: block; font-size: 0.8rem; margin-top: 8px; color: #ffd4e5; }
+    .admin-panel input[type="text"],
+    .admin-panel input[type="url"],
+    .admin-panel input[type="password"],
+    .admin-panel textarea {
+      width: 100%;
+      margin-top: 4px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 0.85rem;
+    }
+    .admin-panel textarea { min-height: 82px; resize: vertical; }
+    .color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+    .color-grid input[type="color"] { width: 100%; height: 34px; border: none; border-radius: 8px; background: transparent; cursor: pointer; }
+    .admin-panel input[type="range"] { width: 100%; margin-top: 4px; }
+    .track-row { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 6px; margin-top: 6px; }
+    .track-row input { margin-top: 0 !important; }
+    .status-note { font-size: 0.8rem; margin-top: 8px; color: #ffd166; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div id="bgLayer" class="bg-media-layer">
+    <img id="bgImage" alt="Background" />
+    <video id="bgVideo" autoplay loop muted playsinline></video>
+  </div>
+  <div class="bg-overlay"></div>
+  <canvas id="skyCanvas"></canvas>
+
+  <main class="card">
+    <div id="heroBadge" class="badge">ENDLESS LOVE SKY</div>
+    <h1 id="heroTitle">For My Heart 💖</h1>
+    <p class="subtitle" id="heroSub">
+      I love you, I miss you — প্রতিটি ভাসমান তারায় তোমার জন্য আমার ভালোবাসা লুকানো আছে।
+    </p>
+
+    <div id="loveQuizBox" class="love-quiz-box">
+      <div id="quizTitleText" class="love-quiz-title">তুমি কি আমাকে ভালোবাসো? 🥺❤️</div>
+      <div id="loveQuizSub" class="love-quiz-sub">সত্যি করে বলো কিন্তু! 🥰</div>
+      <div class="quiz-btn-row">
+        <button id="btnYesLove" class="btn btn-yes" type="button">হ্যাঁ, অনেক! ❤️</button>
+        <button id="btnNoLove" class="btn btn-no" type="button">না 😜</button>
+      </div>
+    </div>
+
+    <button id="openGiftBtn" class="btn btn-gift" type="button">
+      🎁 Open Your Gift (তোমার সারপ্রাইজ গিফট)
+    </button>
+
+    <div class="controls-row">
+      <button id="burstBtn" class="btn btn-ghost" type="button">✨ Burst Hearts</button>
+      <button id="resetQuizBtn" class="btn btn-ghost" type="button">🔁 Reset Quiz</button>
+    </div>
+
+    <div class="audio-box">
+      <div class="audio-top">
+        <button id="prevTrackBtn" class="btn btn-ghost" type="button">⏮</button>
+        <button id="toggleAudioBtn" class="btn btn-yes" type="button">▶ Play</button>
+        <button id="nextTrackBtn" class="btn btn-ghost" type="button">⏭</button>
+        <select id="playlistSelect" aria-label="Choose a song"></select>
+      </div>
+      <div class="audio-bottom">
+        <span>Volume:</span>
+        <input id="quickVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6" style="width:110px;" />
+        <button id="loopModeBtn" class="btn btn-ghost" type="button">🔄 Auto Restart</button>
+      </div>
+    </div>
+    <audio id="bgAudio" preload="metadata"></audio>
+  </main>
+
+  <div id="giftModal" class="gift-modal" aria-hidden="true">
+    <div class="gift-box">
+      <h2 id="giftHeading">🎉 তোমার সারপ্রাইজ গিফট!</h2>
+      <div id="giftLetter" class="gift-scroll">তুমি আমার জীবনের সবচেয়ে সুন্দর অনুভূতি।
+যতদিন থাকবো, ঠিক এভাবেই তোমাকে ভালোবেসে যাবো। ❤️</div>
+      <button id="closeGiftBtn" class="btn btn-yes" type="button">বন্ধ করো</button>
+    </div>
+  </div>
+
+  <button id="adminLockBtn" class="admin-lock" type="button" title="Admin (PIN: 73355)">🔐</button>
+  <aside id="adminPanel" class="admin-panel">
+    <div class="admin-header">
+      <strong>Admin Panel</strong>
+      <div style="display:flex; gap:6px;">
+        <button id="closeAdminBtn" class="btn btn-ghost" type="button" style="padding:6px 10px;">✕ Close</button>
+        <button id="lockAdminBtn" class="btn btn-ghost" type="button" style="padding:6px 10px;">🔒 Lock</button>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <strong>এক ক্লিকে GitHub আপডেট</strong>
+      <label>GitHub Token (Fine-grained / Classic PAT)
+        <input id="ghTokenInput" type="password" placeholder="github_pat_..." />
+      </label>
+      <label>Repo (owner/repo)
+        <input id="ghRepoInput" type="text" placeholder="username/my-love-site" />
+      </label>
+      <label>Branch
+        <input id="ghBranchInput" type="text" value="main" />
+      </label>
+      <label>File Path
+        <input id="ghPathInput" type="text" value="index.html" />
+      </label>
+      <div class="controls-row" style="justify-content:flex-start;">
+        <button id="pushGithubBtn" class="btn btn-yes" type="button">🚀 Push to GitHub</button>
+        <button id="downloadHtmlBtn" class="btn btn-ghost" type="button">⬇ HTML</button>
+        <button id="resetAllBtn" class="btn btn-ghost" type="button">Reset</button>
+      </div>
+      <div id="ghStatus" class="status-note"></div>
+    </div>
+
+    <div class="admin-section">
+      <strong>সব লেখা পরিবর্তন</strong>
+      <label>Badge <input id="badgeInput" type="text" /></label>
+      <label>Title <input id="titleInput" type="text" /></label>
+      <label>Subtitle <textarea id="subInput"></textarea></label>
+      <label>Quiz Question <input id="quizTitleInput" type="text" /></label>
+      <label>Yes Button <input id="yesTextInput" type="text" /></label>
+      <label>No Button <input id="noTextInput" type="text" /></label>
+      <label>Gift Button <input id="giftBtnInput" type="text" /></label>
+      <label>Gift Heading <input id="giftHeadingInput" type="text" /></label>
+      <label>Gift Letter <textarea id="giftLetterInput"></textarea></label>
+      <label>Floating Words (কমা দিয়ে আলাদা করো) <input id="floatingWordsInput" type="text" /></label>
+    </div>
+
+    <div class="admin-section">
+      <strong>রঙ ও অপাসিটি</strong>
+      <div class="color-grid">
+        <label>Accent <input id="accentColor" type="color" value="#ff4b7d" /></label>
+        <label>Accent 2 <input id="accent2Color" type="color" value="#ffb347" /></label>
+        <label>BG Tint <input id="bgTintColor" type="color" value="#240713" /></label>
+        <label>Text Color <input id="textColorInput" type="color" value="#fff0f6" /></label>
+      </div>
+      <label>Card Opacity <input id="cardOpacityRange" type="range" min="0.2" max="1" step="0.02" value="0.76" /></label>
+      <label>Text Opacity <input id="textOpacityRange" type="range" min="0.25" max="1" step="0.02" value="1" /></label>
+    </div>
+
+    <div class="admin-section">
+      <strong>ব্যাকগ্রাউন্ড ছবি / ভিডিও</strong>
+      <label>Image or Video URL <input id="bgMediaUrlInput" type="url" placeholder="https://..." /></label>
+      <label>Upload Photo/Video <input id="bgMediaFileInput" type="file" accept="image/*,video/*" /></label>
+      <div class="controls-row" style="justify-content:flex-start;">
+        <button id="applyBgUrlBtn" class="btn btn-ghost" type="button">Apply URL</button>
+        <button id="clearBgMediaBtn" class="btn btn-ghost" type="button">Clear BG</button>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <strong>মিউজিক প্লেলিস্ট (৪–৫+ গান)</strong>
+      <div id="playlistEditor"></div>
+      <div class="controls-row" style="justify-content:flex-start;">
+        <button id="addTrackBtn" class="btn btn-ghost" type="button">+ Add Song</button>
+        <label class="btn btn-ghost" style="margin:0;cursor:pointer;">
+          Upload MP3 <input id="audioFileInput" type="file" accept="audio/*" style="display:none;" />
+        </label>
+      </div>
+      <label>Sound Volume <input id="adminVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6" /></label>
+    </div>
+
+    <div class="admin-section controls-row" style="justify-content:flex-start;">
+      <button id="toggleQuizVisBtn" class="btn btn-ghost" type="button">Hide/Show Quiz</button>
+      <button id="toggleGiftVisBtn" class="btn btn-ghost" type="button">Hide/Show Gift</button>
+    </div>
+  </aside>
+
+  <script id="embeddedStateScript">
+    const PIN = "73355";
+    const STORAGE_KEY = "love_sky_config_v4";
+    const defaults = {
+      badge: "ENDLESS LOVE SKY",
+      title: "For My Heart 💖",
+      sub: "I love you, I miss you — প্রতিটি ভাসমান তারায় তোমার জন্য আমার ভালোবাসা লুকানো আছে।",
+      quizTitle: "তুমি কি আমাকে ভালোবাসো? 🥺❤️",
+      yesText: "হ্যাঁ, অনেক! ❤️",
+      noText: "না 😜",
+      giftBtn: "🎁 Open Your Gift (তোমার সারপ্রাইজ গিফট)",
+      giftHeading: "🎉 তোমার সারপ্রাইজ গিফট!",
+      giftLetter: "তুমি আমার জীবনের সবচেয়ে সুন্দর অনুভূতি।\nযতদিন থাকবো, ঠিক এভাবেই তোমাকে ভালোবেসে যাবো। ❤️",
+      floatingWords: "I Love You ❤️, I Miss You 💕, তোমাকে ভালোবাসি 💖, ✨, 💗",
+      accent: "#ff4b7d",
+      accent2: "#ffb347",
+      bgTint: "#240713",
+      textColor: "#fff0f6",
+      cardOpacity: 0.76,
+      textOpacity: 1,
+      bgMediaUrl: "",
+      bgMediaType: "",
+      playlist: [
+        { title: "Song 1", url: "" },
+        { title: "Song 2", url: "" },
+        { title: "Song 3", url: "" },
+        { title: "Song 4", url: "" },
+        { title: "Song 5", url: "" }
+      ],
+      currentTrack: 0,
+      restartMode: "same",
+      volume: 0.6,
+      ghToken: "",
+      ghRepo: "",
+      ghBranch: "main",
+      ghPath: "index.html"
+    };
+    window.__EMBEDDED_STATE__ = null;
+  </script>
+
+  <script>
+    let state = { ...defaults };
+    if (window.__EMBEDDED_STATE__) state = { ...defaults, ...window.__EMBEDDED_STATE__ };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved) state = { ...state, ...saved };
+    } catch (_) {}
+
+    const bgLayer = document.getElementById("bgLayer");
+    const bgImage = document.getElementById("bgImage");
+    const bgVideo = document.getElementById("bgVideo");
+    const bgAudio = document.getElementById("bgAudio");
+    const toggleAudioBtn = document.getElementById("toggleAudioBtn");
+    const playlistSelect = document.getElementById("playlistSelect");
+    const playlistEditor = document.getElementById("playlistEditor");
+    const loopModeBtn = document.getElementById("loopModeBtn");
+    const quickVolumeRange = document.getElementById("quickVolumeRange");
+    const adminVolumeRange = document.getElementById("adminVolumeRange");
+    const ghStatus = document.getElementById("ghStatus");
+
+    function formatLetterText(raw) {
+      return String(raw || "").replace(/\*\*/g, "").trim();
+    }
+
+    function hexToRgb(hex) {
+      const clean = (hex || "#240713").replace("#", "");
+      const num = parseInt(clean, 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+    }
+
+    function applyBackgroundMedia(url, type) {
+      bgLayer.classList.remove("has-image", "has-video");
+      bgImage.removeAttribute("src");
+      bgVideo.removeAttribute("src");
+      if (!url) return;
+      const isVideo = type === "video" || /\.(mp4|webm|ogg)(\?|$)/i.test(url);
+      if (isVideo) {
+        bgVideo.src = url;
+        bgLayer.classList.add("has-video");
+        bgVideo.play().catch(() => {});
+      } else {
+        bgImage.src = url;
+        bgLayer.classList.add("has-image");
+      }
+    }
+
+    function setVolume(val) {
+      const v = Math.max(0, Math.min(1, Number(val)));
+      state.volume = v;
+      bgAudio.volume = v;
+      quickVolumeRange.value = v;
+      adminVolumeRange.value = v;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderPlaylistUI() {
+      const list = Array.isArray(state.playlist) && state.playlist.length ? state.playlist : defaults.playlist;
+      state.currentTrack = Math.max(0, Math.min(list.length - 1, Number(state.currentTrack) || 0));
+
+      playlistSelect.innerHTML = list.map((t, i) =>
+        `<option value="${i}" ${i === state.currentTrack ? "selected" : ""}>${i + 1}. ${t.title || "Untitled"}</option>`
+      ).join("");
+
+      playlistEditor.innerHTML = list.map((t, i) => `
+        <div class="track-row">
+          <input type="text" data-idx="${i}" data-field="title" value="${(t.title || "").replace(/"/g, "&quot;")}" placeholder="গান ${i + 1}" />
+          <input type="url" data-idx="${i}" data-field="url" value="${(t.url && !t.url.startsWith("blob:") ? t.url : "").replace(/"/g, "&quot;")}" placeholder="https://.../song.mp3" />
+          <button type="button" class="btn btn-ghost" data-del="${i}" style="padding:6px 10px;">✕</button>
+        </div>
+      `).join("");
+
+      playlistEditor.querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const field = e.target.dataset.field;
+          state.playlist[idx][field] = e.target.value;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          playlistSelect.options[idx].textContent = `${idx + 1}. ${state.playlist[idx].title || "Untitled"}`;
+        });
+      });
+
+      playlistEditor.querySelectorAll("button[data-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.playlist.length <= 1) return;
+          state.playlist.splice(Number(btn.dataset.del), 1);
+          syncUI();
+        });
+      });
+
+      loopModeBtn.textContent = state.restartMode === "same" ? "🔄 Same Restart" : "⏭ Next Song";
+    }
+
+    function loadTrack(index, autoplay = false) {
+      const list = state.playlist || [];
+      if (!list.length) return;
+      state.currentTrack = ((index % list.length) + list.length) % list.length;
+      playlistSelect.value = String(state.currentTrack);
+      const track = list[state.currentTrack];
+      if (!track || !track.url) {
+        bgAudio.removeAttribute("src");
+        toggleAudioBtn.textContent = "▶ Play";
+        return;
+      }
+      bgAudio.src = track.url;
+      bgAudio.currentTime = 0;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (autoplay) {
+        bgAudio.play().then(() => { toggleAudioBtn.textContent = "⏸ Pause"; }).catch(() => {});
+      }
+    }
+
+    function syncUI() {
+      document.getElementById("heroBadge").textContent = state.badge;
+      document.getElementById("heroTitle").textContent = state.title;
+      document.getElementById("heroSub").textContent = state.sub;
+      document.getElementById("quizTitleText").textContent = state.quizTitle;
+      document.getElementById("btnYesLove").textContent = state.yesText;
+      document.getElementById("btnNoLove").textContent = state.noText;
+      document.getElementById("openGiftBtn").textContent = state.giftBtn;
+      document.getElementById("giftHeading").textContent = state.giftHeading;
+      document.getElementById("giftLetter").textContent = formatLetterText(state.giftLetter);
+
+      const [r, g, b] = hexToRgb(state.bgTint);
+      document.documentElement.style.setProperty("--accent", state.accent);
+      document.documentElement.style.setProperty("--accent-2", state.accent2);
+      document.documentElement.style.setProperty("--bg-tint", state.bgTint);
+      document.documentElement.style.setProperty("--text-color", state.textColor);
+      document.documentElement.style.setProperty("--card-bg", `rgba(${r}, ${g}, ${b}, ${state.cardOpacity})`);
+      document.documentElement.style.setProperty("--text-opacity", state.textOpacity);
+
+      document.getElementById("badgeInput").value = state.badge;
+      document.getElementById("titleInput").value = state.title;
+      document.getElementById("subInput").value = state.sub;
+      document.getElementById("quizTitleInput").value = state.quizTitle;
+      document.getElementById("yesTextInput").value = state.yesText;
+      document.getElementById("noTextInput").value = state.noText;
+      document.getElementById("giftBtnInput").value = state.giftBtn;
+      document.getElementById("giftHeadingInput").value = state.giftHeading;
+      document.getElementById("giftLetterInput").value = state.giftLetter;
+      document.getElementById("floatingWordsInput").value = state.floatingWords;
+      document.getElementById("accentColor").value = state.accent;
+      document.getElementById("accent2Color").value = state.accent2;
+      document.getElementById("bgTintColor").value = state.bgTint;
+      document.getElementById("textColorInput").value = state.textColor;
+      document.getElementById("cardOpacityRange").value = state.cardOpacity;
+      document.getElementById("textOpacityRange").value = state.textOpacity;
+      document.getElementById("bgMediaUrlInput").value = state.bgMediaUrl && !state.bgMediaUrl.startsWith("blob:") ? state.bgMediaUrl : "";
+      document.getElementById("ghTokenInput").value = state.ghToken || "";
+      document.getElementById("ghRepoInput").value = state.ghRepo || "";
+      document.getElementById("ghBranchInput").value = state.ghBranch || "main";
+      document.getElementById("ghPathInput").value = state.ghPath || "index.html";
+
+      applyBackgroundMedia(state.bgMediaUrl, state.bgMediaType);
+      renderPlaylistUI();
+      setVolume(state.volume);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    const bindInput = (id, key, isNum = false) => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        state[key] = isNum ? Number(e.target.value) : e.target.value;
+        syncUI();
+      });
+    };
+
+    bindInput("badgeInput", "badge");
+    bindInput("titleInput", "title");
+    bindInput("subInput", "sub");
+    bindInput("quizTitleInput", "quizTitle");
+    bindInput("yesTextInput", "yesText");
+    bindInput("noTextInput", "noText");
+    bindInput("giftBtnInput", "giftBtn");
+    bindInput("giftHeadingInput", "giftHeading");
+    bindInput("giftLetterInput", "giftLetter");
+    bindInput("floatingWordsInput", "floatingWords");
+    bindInput("accentColor", "accent");
+    bindInput("accent2Color", "accent2");
+    bindInput("bgTintColor", "bgTint");
+    bindInput("textColorInput", "textColor");
+    bindInput("cardOpacityRange", "cardOpacity", true);
+    bindInput("textOpacityRange", "textOpacity", true);
+    bindInput("ghTokenInput", "ghToken");
+    bindInput("ghRepoInput", "ghRepo");
+    bindInput("ghBranchInput", "ghBranch");
+    bindInput("ghPathInput", "ghPath");
+
+    document.getElementById("applyBgUrlBtn").addEventListener("click", () => {
+      state.bgMediaUrl = document.getElementById("bgMediaUrlInput").value.trim();
+      state.bgMediaType = "";
+      syncUI();
+    });
+    document.getElementById("bgMediaFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      state.bgMediaUrl = URL.createObjectURL(file);
+      state.bgMediaType = file.type.startsWith("video/") ? "video" : "image";
+      syncUI();
+    });
+    document.getElementById("clearBgMediaBtn").addEventListener("click", () => {
+      state.bgMediaUrl = "";
+      state.bgMediaType = "";
+      syncUI();
+    });
+
+    document.getElementById("addTrackBtn").addEventListener("click", () => {
+      state.playlist.push({ title: `Song ${state.playlist.length + 1}`, url: "" });
+      syncUI();
+    });
+
+    document.getElementById("audioFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      state.playlist[state.currentTrack] = { title: file.name.replace(/\.[^.]+$/, ""), url };
+      syncUI();
+      loadTrack(state.currentTrack, true);
+    });
+
+    playlistSelect.addEventListener("change", (e) => loadTrack(Number(e.target.value), true));
+    document.getElementById("prevTrackBtn").addEventListener("click", () => loadTrack(state.currentTrack - 1, true));
+    document.getElementById("nextTrackBtn").addEventListener("click", () => loadTrack(state.currentTrack + 1, true));
+
+    loopModeBtn.addEventListener("click", () => {
+      state.restartMode = state.restartMode === "same" ? "next" : "same";
+      loopModeBtn.textContent = state.restartMode === "same" ? "🔄 Same Restart" : "⏭ Next Song";
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    });
+
+    toggleAudioBtn.addEventListener("click", () => {
+      if (!bgAudio.src) loadTrack(state.currentTrack, false);
+      if (!bgAudio.src) return alert("আগে প্লেলিস্টে অন্তত একটি গানের URL দাও বা MP3 আপলোড করো।");
+      if (bgAudio.paused) {
+        bgAudio.play().then(() => { toggleAudioBtn.textContent = "⏸ Pause"; }).catch(() => {});
+      } else {
+        bgAudio.pause();
+        toggleAudioBtn.textContent = "▶ Play";
+      }
+    });
+
+    bgAudio.addEventListener("ended", () => {
+      if (state.restartMode === "same") {
+        bgAudio.currentTime = 0;
+        bgAudio.play().then(() => { toggleAudioBtn.textContent = "⏸ Pause"; }).catch(() => {});
+        return;
+      }
+      const list = state.playlist || [];
+      for (let step = 1; step <= list.length; step++) {
+        const idx = (state.currentTrack + step) % list.length;
+        if (list[idx] && list[idx].url) {
+          loadTrack(idx, true);
+          return;
+        }
+      }
+      bgAudio.currentTime = 0;
+      bgAudio.play().catch(() => {});
+    });
+
+    quickVolumeRange.addEventListener("input", (e) => setVolume(e.target.value));
+    adminVolumeRange.addEventListener("input", (e) => setVolume(e.target.value));
+
+    const adminLockBtn = document.getElementById("adminLockBtn");
+    const adminPanel = document.getElementById("adminPanel");
+    const giftModal = document.getElementById("giftModal");
+    let unlocked = false;
+
+    function buildExportHtml() {
+      adminPanel.classList.remove("open");
+      giftModal.classList.remove("open");
+      unlocked = false;
+
+      const exportState = {
+        ...state,
+        ghToken: "",
+        bgMediaUrl: state.bgMediaUrl && state.bgMediaUrl.startsWith("blob:") ? "" : state.bgMediaUrl,
+        playlist: state.playlist.map(t => ({
+          title: t.title,
+          url: t.url && t.url.startsWith("blob:") ? "" : t.url
+        }))
+      };
+
+      const tokenInput = document.getElementById("ghTokenInput");
+      const prevTokenVal = tokenInput ? tokenInput.value : "";
+      if (tokenInput) tokenInput.value = "";
+
+      const rawHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      if (tokenInput) tokenInput.value = prevTokenVal;
+
+      return rawHtml.replace(
+        "window.__EMBEDDED_STATE__ = null;",
+        "window.__EMBEDDED_STATE__ = " + JSON.stringify(exportState) + ";"
+      );
+    }
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    const pushGithubBtn = document.getElementById("pushGithubBtn");
+    pushGithubBtn.addEventListener("click", async () => {
+      const token = (state.ghToken || "").trim();
+      const repo = (state.ghRepo || "").trim();
+      const branch = (state.ghBranch || "main").trim();
+      const path = (state.ghPath || "index.html").trim().replace(/^\/+/, "");
+      if (!token || !repo) {
+        ghStatus.textContent = "GitHub Token ও Repo (owner/repo) দাও।";
+        return;
+      }
+      pushGithubBtn.disabled = true;
+      ghStatus.textContent = "আপলোড হচ্ছে...";
+      try {
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(path)}`;
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json"
+        };
+        let sha = "";
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha || "";
+        }
+        const content = toBase64Utf8(buildExportHtml());
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: "Update love sky page from Admin Panel",
+            content,
+            branch,
+            ...(sha ? { sha } : {})
+          })
+        });
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${putRes.status}`);
+        }
+        ghStatus.textContent = "সফলভাবে GitHub-এ আপডেট হয়েছে! ✅";
+      } catch (err) {
+        ghStatus.textContent = "ব্যর্থ: " + err.message;
+      } finally {
+        pushGithubBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("downloadHtmlBtn").addEventListener("click", () => {
+      const blob = new Blob([buildExportHtml()], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "index.html";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    });
+
+    const canvas = document.getElementById("skyCanvas");
+    const ctx = canvas.getContext("2d");
+    const hearts = [];
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function spawnBurst(count = 24, x = canvas.width / 2, y = canvas.height * 0.7) {
+      const words = state.floatingWords.split(",").map(s => s.trim()).filter(Boolean);
+      const pool = words.length ? words : ["I Love You ❤️"];
+      for (let i = 0; i < count; i++) {
+        hearts.push({
+          x: x + (Math.random() - 0.5) * 180,
+          y: y + (Math.random() - 0.5) * 60,
+          vy: 1.1 + Math.random() * 1.8,
+          vx: (Math.random() - 0.5) * 0.9,
+          text: pool[Math.floor(Math.random() * pool.length)],
+          alpha: 1
+        });
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = hearts.length - 1; i >= 0; i--) {
+        const h = hearts[i];
+        h.y -= h.vy;
+        h.x += h.vx;
+        h.alpha -= 0.005;
+        ctx.globalAlpha = Math.max(0, h.alpha);
+        ctx.fillStyle = state.textColor;
+        ctx.font = "600 15px system-ui, sans-serif";
+        ctx.fillText(h.text, h.x, h.y);
+        if (h.alpha <= 0 || h.y < -30) hearts.splice(i, 1);
+      }
+      ctx.globalAlpha = 1;
+      if (Math.random() < 0.04) spawnBurst(1, Math.random() * canvas.width, canvas.height + 10);
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    const quizBox = document.getElementById("loveQuizBox");
+    const quizSub = document.getElementById("loveQuizSub");
+    const btnYes = document.getElementById("btnYesLove");
+    const btnNo = document.getElementById("btnNoLove");
+    const openGiftBtn = document.getElementById("openGiftBtn");
+
+    const funnyLines = [
+      "ইশ! এতো সহজে 'না' বলা যাবে না 😜",
+      "ভালো করে ভাবো, আমি কিন্তু রাগ করবো! 🥺",
+      "হাত ফসকে যাচ্ছে নাকি? 'হ্যাঁ' তে চাপো! 😂",
+      "না বাটনে ক্লিক করা নিষেধ! ❤️"
+    ];
+    let noCount = 0;
+
+    function moveNo() {
+      noCount++;
+      quizSub.textContent = funnyLines[noCount % funnyLines.length];
+      btnYes.style.transform = `scale(${Math.min(1 + noCount * 0.08, 1.45)})`;
+      btnNo.style.position = "fixed";
+      const maxX = Math.max(16, window.innerWidth - btnNo.offsetWidth - 16);
+      const maxY = Math.max(16, window.innerHeight - btnNo.offsetHeight - 16);
+      btnNo.style.left = Math.floor(Math.random() * maxX) + "px";
+      btnNo.style.top = Math.floor(Math.random() * maxY) + "px";
+    }
+
+    btnNo.addEventListener("mouseenter", moveNo);
+    btnNo.addEventListener("touchstart", (e) => { e.preventDefault(); moveNo(); }, { passive: false });
+    btnNo.addEventListener("click", (e) => { e.preventDefault(); moveNo(); });
+
+    btnYes.addEventListener("click", () => {
+      btnNo.style.display = "none";
+      quizBox.innerHTML = `<div class="love-quiz-title" style="color:${state.accent2};">জানতাম তো! আমিও তোমাকে অনেক ভালোবাসি ❤️🥰</div><div class="love-quiz-sub">নিচের গিফট বাটনে চাপো! 👇🎁</div>`;
+      openGiftBtn.style.display = "block";
+      spawnBurst(36);
+    });
+
+    document.getElementById("resetQuizBtn").addEventListener("click", () => location.reload());
+    document.getElementById("burstBtn").addEventListener("click", () => spawnBurst(28));
+    openGiftBtn.addEventListener("click", () => giftModal.classList.add("open"));
+    document.getElementById("closeGiftBtn").addEventListener("click", () => giftModal.classList.remove("open"));
+
+    adminLockBtn.addEventListener("click", () => {
+      if (!unlocked) {
+        const entered = prompt("Admin PIN দাও:");
+        if (entered !== PIN) return alert("ভুল PIN!");
+        unlocked = true;
+      }
+      adminPanel.classList.toggle("open");
+    });
+
+    document.getElementById("closeAdminBtn").addEventListener("click", () => {
+      adminPanel.classList.remove("open");
+    });
+
+    document.getElementById("lockAdminBtn").addEventListener("click", () => {
+      adminPanel.classList.remove("open");
+      unlocked = false;
+    });
+
+    document.getElementById("toggleQuizVisBtn").addEventListener("click", () => {
+      quizBox.style.display = quizBox.style.display === "none" ? "block" : "none";
+    });
+    document.getElementById("toggleGiftVisBtn").addEventListener("click", () => {
+      openGiftBtn.style.display = openGiftBtn.style.display === "none" ? "block" : "none";
+    });
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = { ...defaults };
+      syncUI();
+    });
+
+    adminPanel.classList.remove("open");
+    giftModal.classList.remove("open");
+    unlocked = false;
+    syncUI();
+  </script>
+</body>
+</html>
