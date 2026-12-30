@@ -1,8 +1,7 @@
 <!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="bn" style="--accent: #ff4b7d; --accent-2: #ffb347; --bg-tint: #240713; --text-color: #fff0f6; --card-bg: rgba(36, 7, 19, 0.76); --text-opacity: 1;"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>For My Love</title>
   <style>
     :root {
@@ -263,31 +262,27 @@
 </head>
 <body>
   <div id="bgLayer" class="bg-media-layer">
-    <img id="bgImage" alt="Background" />
-    <video id="bgVideo" autoplay loop muted playsinline></video>
+    <img id="bgImage" alt="Background">
+    <video id="bgVideo" autoplay="" loop="" muted="" playsinline=""></video>
   </div>
   <div class="bg-overlay"></div>
-  <canvas id="skyCanvas"></canvas>
+  <canvas id="skyCanvas" width="1205" height="734"></canvas>
 
   <main class="card">
     <div id="heroBadge" class="badge">ENDLESS LOVE SKY</div>
     <h1 id="heroTitle">For My Heart 💖</h1>
-    <p class="subtitle" id="heroSub">
-      I love you, I miss you — প্রতিটি ভাসমান তারায় তোমার জন্য আমার ভালোবাসা লুকানো আছে।
-    </p>
+    <p class="subtitle" id="heroSub">I love you, I miss you — প্রতিটি ভাসমান তারায় তোমার জন্য আমার ভালোবাসা লুকানো আছে।</p>
 
     <div id="loveQuizBox" class="love-quiz-box">
       <div id="quizTitleText" class="love-quiz-title">তুমি কি আমাকে ভালোবাসো? 🥺❤️</div>
-      <div id="loveQuizSub" class="love-quiz-sub">সত্যি করে বলো কিন্তু! 🥰</div>
+      <div id="loveQuizSub" class="love-quiz-sub">হাত ফসকে যাচ্ছে নাকি? 'হ্যাঁ' তে চাপো! 😂</div>
       <div class="quiz-btn-row">
-        <button id="btnYesLove" class="btn btn-yes" type="button">হ্যাঁ, অনেক! ❤️</button>
-        <button id="btnNoLove" class="btn btn-no" type="button">না 😜</button>
+        <button id="btnYesLove" class="btn btn-yes" type="button" style="transform: scale(1.16);">হ্যাঁ, অনেক! ❤️</button>
+        <button id="btnNoLove" class="btn btn-no" type="button" style="position: fixed; left: 161px; top: 663px;">না 💔</button>
       </div>
     </div>
 
-    <button id="openGiftBtn" class="btn btn-gift" type="button">
-      🎁 Open Your Gift (তোমার সারপ্রাইজ গিফট)
-    </button>
+    <button id="openGiftBtn" class="btn btn-gift" type="button">🎁 Open Your Gift </button>
 
     <div class="controls-row">
       <button id="burstBtn" class="btn btn-ghost" type="button">✨ Burst Hearts</button>
@@ -299,23 +294,36 @@
         <button id="prevTrackBtn" class="btn btn-ghost" type="button">⏮</button>
         <button id="toggleAudioBtn" class="btn btn-yes" type="button">▶ Play</button>
         <button id="nextTrackBtn" class="btn btn-ghost" type="button">⏭</button>
-        <select id="playlistSelect" aria-label="Choose a song"></select>
+        <select id="playlistSelect" aria-label="Choose a song"><option value="0" selected="">1. Song 1</option><option value="1">2. Song 2</option><option value="2">3. Song 3</option><option value="3">4. Song 4</option><option value="4">5. Song 5</option></select>
       </div>
       <div class="audio-bottom">
         <span>Volume:</span>
-        <input id="quickVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6" style="width:110px;" />
+        <input id="quickVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6" style="width:110px;">
         <button id="loopModeBtn" class="btn btn-ghost" type="button">🔄 Same Restart</button>
       </div>
-      <div id="audioStatus" class="audio-msg"></div>
+      <div id="audioStatus" class="audio-msg">কোনো গান নেই। Admin Panel থেকে ⬆ চেপে আপলোড করো।</div>
     </div>
     <audio id="bgAudio" preload="metadata"></audio>
   </main>
 
   <div id="giftModal" class="gift-modal" aria-hidden="true">
     <div class="gift-box">
-      <h2 id="giftHeading">🎉 তোমার সারপ্রাইজ গিফট!</h2>
-      <div id="giftLetter" class="gift-scroll">তুমি আমার জীবনের সবচেয়ে সুন্দর অনুভূতি।
-যতদিন থাকবো, ঠিক এভাবেই তোমাকে ভালোবেসে যাবো। ❤️</div>
+      <h2 id="giftHeading">🎉 তোমার গিফট!</h2>
+      <div id="giftLetter" class="gift-scroll">জানো, তোমাকে প্রথম যেদিন দেখেছিলাম, সেদিন হয়তো ভাবিনি যে একদিন তুমি আমার কাছে এতটা স্পেশাল হয়ে উঠবে।
+
+একই ক্লাসে থেকেও কখনো সাহস করে তোমার সঙ্গে কথা বলা হয়নি। দূর থেকে দেখতাম, আর তোমার মিষ্টি হাসি আর সুন্দর স্বভাবটা ভালো লাগত।
+
+একদিন অনেক সাহস করে তোমার সঙ্গে কথা বলতে গেলাম। সত্যি বলতে, সেদিন এতটাই নার্ভাস ছিলাম যে কী বলব, সেটাই ভুলে গিয়েছিলাম! 🥹
+
+তারপর ধীরে ধীরে আমাদের কথা শুরু হলো, পরিচয় হলো। আর এভাবেই তুমি আমার ছোট্ট পৃথিবীর একজন বিশেষ মানুষ হয়ে উঠলে।
+
+জানি না আমাদের গল্পটা ভবিষ্যতে কোথায় গিয়ে পৌঁছাবে, তবে শুরুটা আমার কাছে সবসময় সুন্দর হয়ে থাকবে।
+
+আমি জানি না ভবিষ্যতে কী হবে, তবে মনের ভেতর ছোট্ট একটা ইচ্ছা আছে—যদি সম্ভব হয়, তোমাকে আমার জীবনের সেই মানুষটা হিসেবে পেতে চাই, যার সঙ্গে সারাজীবন কাটানোর স্বপ্ন দেখতে পারব।
+
+আমি চাই, সময়ের সঙ্গে আমাদের পরিচয় আরও গভীর হোক, বিশ্বাস আর ভালোবাসা দিয়ে সুন্দর একটা সম্পর্ক তৈরি হোক।
+
+হয়তো জানি না তুমি আমার গল্পের শেষ পর্যন্ত থাকবে কি না, কিন্তু আমি মন থেকে চাই, আমার গল্পের শেষ পাতাটাও যেন তোমাকে নিয়েই লেখা হয়। 🥹❤️</div>
       <button id="closeGiftBtn" class="btn btn-yes" type="button">বন্ধ করো</button>
     </div>
   </div>
@@ -333,19 +341,19 @@
     <div class="admin-section">
       <strong>এক ক্লিকে GitHub আপডেট</strong>
       <label>GitHub Token (Contents: Read &amp; write)
-        <input id="ghTokenInput" type="password" placeholder="github_pat_..." />
+        <input id="ghTokenInput" type="password" placeholder="github_pat_...">
       </label>
       <label>Repo (owner/repo)
-        <input id="ghRepoInput" type="text" placeholder="username/my-love-site" />
+        <input id="ghRepoInput" type="text" placeholder="username/my-love-site">
       </label>
       <label>Branch
-        <input id="ghBranchInput" type="text" value="main" />
+        <input id="ghBranchInput" type="text" value="main">
       </label>
       <label>File Path
-        <input id="ghPathInput" type="text" value="index.html" />
+        <input id="ghPathInput" type="text" value="index.html">
       </label>
       <div class="controls-row" style="justify-content:flex-start;">
-        <button id="pushGithubBtn" class="btn btn-yes" type="button">🚀 Push to GitHub</button>
+        <button id="pushGithubBtn" class="btn btn-yes" type="button" disabled="">🚀 Push to GitHub</button>
         <button id="downloadHtmlBtn" class="btn btn-ghost" type="button">⬇ HTML</button>
         <button id="resetAllBtn" class="btn btn-ghost" type="button">Reset</button>
       </div>
@@ -355,44 +363,94 @@
     <div class="admin-section">
       <strong>মিউজিক প্লেলিস্ট (প্রতিটি ১০ MB+, মোট ৫০ MB+ সাপোর্ট)</strong>
       <p style="font-size:0.75rem; opacity:0.8; margin-top:4px;">আগে ওপরে Token ও Repo দাও, তারপর যেকোনো গানের পাশের <b>⬆</b> বাটনে চাপলেই গান সরাসরি GitHub-এর <code>songs/</code> ফোল্ডারে আপলোড হয়ে যাবে।</p>
-      <div id="playlistEditor"></div>
+      <div id="playlistEditor">
+          <div class="track-row">
+            <input type="text" data-idx="0" data-field="title" value="Song 1" placeholder="গান 1">
+            <input type="url" data-idx="0" data-field="url" value="" placeholder="https://.../song.mp3">
+            <label class="btn btn-yes" style="padding:6px 9px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
+              ⬆
+              <input type="file" accept="audio/*" data-upload-idx="0" style="display:none;">
+            </label>
+            <button type="button" class="btn btn-ghost" data-del="0" style="padding:6px 9px;">✕</button>
+          </div>
+        
+          <div class="track-row">
+            <input type="text" data-idx="1" data-field="title" value="Song 2" placeholder="গান 2">
+            <input type="url" data-idx="1" data-field="url" value="" placeholder="https://.../song.mp3">
+            <label class="btn btn-yes" style="padding:6px 9px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
+              ⬆
+              <input type="file" accept="audio/*" data-upload-idx="1" style="display:none;">
+            </label>
+            <button type="button" class="btn btn-ghost" data-del="1" style="padding:6px 9px;">✕</button>
+          </div>
+        
+          <div class="track-row">
+            <input type="text" data-idx="2" data-field="title" value="Song 3" placeholder="গান 3">
+            <input type="url" data-idx="2" data-field="url" value="" placeholder="https://.../song.mp3">
+            <label class="btn btn-yes" style="padding:6px 9px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
+              ⬆
+              <input type="file" accept="audio/*" data-upload-idx="2" style="display:none;">
+            </label>
+            <button type="button" class="btn btn-ghost" data-del="2" style="padding:6px 9px;">✕</button>
+          </div>
+        
+          <div class="track-row">
+            <input type="text" data-idx="3" data-field="title" value="Song 4" placeholder="গান 4">
+            <input type="url" data-idx="3" data-field="url" value="" placeholder="https://.../song.mp3">
+            <label class="btn btn-yes" style="padding:6px 9px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
+              ⬆
+              <input type="file" accept="audio/*" data-upload-idx="3" style="display:none;">
+            </label>
+            <button type="button" class="btn btn-ghost" data-del="3" style="padding:6px 9px;">✕</button>
+          </div>
+        
+          <div class="track-row">
+            <input type="text" data-idx="4" data-field="title" value="Song 5" placeholder="গান 5">
+            <input type="url" data-idx="4" data-field="url" value="" placeholder="https://.../song.mp3">
+            <label class="btn btn-yes" style="padding:6px 9px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
+              ⬆
+              <input type="file" accept="audio/*" data-upload-idx="4" style="display:none;">
+            </label>
+            <button type="button" class="btn btn-ghost" data-del="4" style="padding:6px 9px;">✕</button>
+          </div>
+        </div>
       <div class="controls-row" style="justify-content:flex-start;">
         <button id="addTrackBtn" class="btn btn-ghost" type="button">+ Add Song</button>
       </div>
       <div id="uploadStatus" class="status-note"></div>
-      <label>Sound Volume <input id="adminVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6" /></label>
+      <label>Sound Volume <input id="adminVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6"></label>
     </div>
 
     <div class="admin-section">
       <strong>সব লেখা পরিবর্তন</strong>
-      <label>Badge <input id="badgeInput" type="text" /></label>
-      <label>Title <input id="titleInput" type="text" /></label>
+      <label>Badge <input id="badgeInput" type="text"></label>
+      <label>Title <input id="titleInput" type="text"></label>
       <label>Subtitle <textarea id="subInput"></textarea></label>
-      <label>Quiz Question <input id="quizTitleInput" type="text" /></label>
-      <label>Yes Button <input id="yesTextInput" type="text" /></label>
-      <label>No Button <input id="noTextInput" type="text" /></label>
-      <label>Gift Button <input id="giftBtnInput" type="text" /></label>
-      <label>Gift Heading <input id="giftHeadingInput" type="text" /></label>
+      <label>Quiz Question <input id="quizTitleInput" type="text"></label>
+      <label>Yes Button <input id="yesTextInput" type="text"></label>
+      <label>No Button <input id="noTextInput" type="text"></label>
+      <label>Gift Button <input id="giftBtnInput" type="text"></label>
+      <label>Gift Heading <input id="giftHeadingInput" type="text"></label>
       <label>Gift Letter <textarea id="giftLetterInput"></textarea></label>
-      <label>Floating Words (কমা দিয়ে আলাদা করো) <input id="floatingWordsInput" type="text" /></label>
+      <label>Floating Words (কমা দিয়ে আলাদা করো) <input id="floatingWordsInput" type="text"></label>
     </div>
 
     <div class="admin-section">
       <strong>রঙ ও অপাসিটি</strong>
       <div class="color-grid">
-        <label>Accent <input id="accentColor" type="color" value="#ff4b7d" /></label>
-        <label>Accent 2 <input id="accent2Color" type="color" value="#ffb347" /></label>
-        <label>BG Tint <input id="bgTintColor" type="color" value="#240713" /></label>
-        <label>Text Color <input id="textColorInput" type="color" value="#fff0f6" /></label>
+        <label>Accent <input id="accentColor" type="color" value="#ff4b7d"></label>
+        <label>Accent 2 <input id="accent2Color" type="color" value="#ffb347"></label>
+        <label>BG Tint <input id="bgTintColor" type="color" value="#240713"></label>
+        <label>Text Color <input id="textColorInput" type="color" value="#fff0f6"></label>
       </div>
-      <label>Card Opacity <input id="cardOpacityRange" type="range" min="0.2" max="1" step="0.02" value="0.76" /></label>
-      <label>Text Opacity <input id="textOpacityRange" type="range" min="0.25" max="1" step="0.02" value="1" /></label>
+      <label>Card Opacity <input id="cardOpacityRange" type="range" min="0.2" max="1" step="0.02" value="0.76"></label>
+      <label>Text Opacity <input id="textOpacityRange" type="range" min="0.25" max="1" step="0.02" value="1"></label>
     </div>
 
     <div class="admin-section">
       <strong>ব্যাকগ্রাউন্ড ছবি / ভিডিও</strong>
-      <label>Image or Video URL <input id="bgMediaUrlInput" type="url" placeholder="https://..." /></label>
-      <label>Upload Photo/Video <input id="bgMediaFileInput" type="file" accept="image/*,video/*" /></label>
+      <label>Image or Video URL <input id="bgMediaUrlInput" type="url" placeholder="https://..."></label>
+      <label>Upload Photo/Video <input id="bgMediaFileInput" type="file" accept="image/*,video/*"></label>
       <div class="controls-row" style="justify-content:flex-start;">
         <button id="applyBgUrlBtn" class="btn btn-ghost" type="button">Apply URL</button>
         <button id="clearBgMediaBtn" class="btn btn-ghost" type="button">Clear BG</button>
@@ -442,7 +500,7 @@
       ghBranch: "main",
       ghPath: "index.html"
     };
-    window.__EMBEDDED_STATE__ = null;
+    window.__EMBEDDED_STATE__ = {"badge":"ENDLESS LOVE SKY","title":"For My Heart 💖","sub":"I love you, I miss you — প্রতিটি ভাসমান তারায় তোমার জন্য আমার ভালোবাসা লুকানো আছে।","quizTitle":"তুমি কি আমাকে ভালোবাসো? 🥺❤️","yesText":"হ্যাঁ, অনেক! ❤️","noText":"না 💔","giftBtn":"🎁 Open Your Gift ","giftHeading":"🎉 তোমার গিফট!","giftLetter":"জানো, তোমাকে প্রথম যেদিন দেখেছিলাম, সেদিন হয়তো ভাবিনি যে একদিন তুমি আমার কাছে এতটা স্পেশাল হয়ে উঠবে।\n\nএকই ক্লাসে থেকেও কখনো সাহস করে তোমার সঙ্গে কথা বলা হয়নি। দূর থেকে দেখতাম, আর তোমার মিষ্টি হাসি আর সুন্দর স্বভাবটা ভালো লাগত।\n\nএকদিন অনেক সাহস করে তোমার সঙ্গে কথা বলতে গেলাম। সত্যি বলতে, সেদিন এতটাই নার্ভাস ছিলাম যে কী বলব, সেটাই ভুলে গিয়েছিলাম! 🥹\n\nতারপর ধীরে ধীরে আমাদের কথা শুরু হলো, পরিচয় হলো। আর এভাবেই তুমি আমার ছোট্ট পৃথিবীর একজন বিশেষ মানুষ হয়ে উঠলে।\n\nজানি না আমাদের গল্পটা ভবিষ্যতে কোথায় গিয়ে পৌঁছাবে, তবে শুরুটা আমার কাছে সবসময় সুন্দর হয়ে থাকবে।\n\nআমি জানি না ভবিষ্যতে কী হবে, তবে মনের ভেতর ছোট্ট একটা ইচ্ছা আছে—যদি সম্ভব হয়, তোমাকে আমার জীবনের সেই মানুষটা হিসেবে পেতে চাই, যার সঙ্গে সারাজীবন কাটানোর স্বপ্ন দেখতে পারব।\n\nআমি চাই, সময়ের সঙ্গে আমাদের পরিচয় আরও গভীর হোক, বিশ্বাস আর ভালোবাসা দিয়ে সুন্দর একটা সম্পর্ক তৈরি হোক।\n\n**হয়তো জানি না তুমি আমার গল্পের শেষ পর্যন্ত থাকবে কি না, কিন্তু আমি মন থেকে চাই, আমার গল্পের শেষ পাতাটাও যেন তোমাকে নিয়েই লেখা হয়।** 🥹❤️","floatingWords":"I Love You ❤️, I Miss You 💕, তোমাকে ভালোবাসি 💖, ✨, 💗","accent":"#ff4b7d","accent2":"#ffb347","bgTint":"#240713","textColor":"#fff0f6","cardOpacity":0.76,"textOpacity":1,"bgMediaUrl":"","bgMediaType":"","playlist":[{"title":"Song 1","url":""},{"title":"Song 2","url":""},{"title":"Song 3","url":""},{"title":"Song 4","url":""},{"title":"Song 5","url":""}],"currentTrack":0,"restartMode":"same","volume":0.6,"ghToken":"","ghRepo":"tripoler200-bit/For-My-Heart-","ghBranch":"main","ghPath":"index.html"};
   </script>
 
   <script>
@@ -1037,5 +1095,6 @@
     unlocked = false;
     syncUI();
   </script>
-</body>
-</html>
+
+
+</body></html>
