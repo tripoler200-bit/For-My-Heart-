@@ -218,8 +218,8 @@
       right: 16px;
       bottom: 72px;
       z-index: 120;
-      width: min(390px, calc(100vw - 32px));
-      max-height: 78vh;
+      width: min(410px, calc(100vw - 32px));
+      max-height: 80vh;
       overflow-y: auto;
       background: #1b0610;
       border: 1px solid rgba(255, 170, 205, 0.35);
@@ -256,8 +256,8 @@
     .color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
     .color-grid input[type="color"] { width: 100%; height: 34px; border: none; border-radius: 8px; background: transparent; cursor: pointer; }
     .admin-panel input[type="range"] { width: 100%; margin-top: 4px; }
-    .track-row { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 6px; margin-top: 6px; }
-    .track-row input { margin-top: 0 !important; }
+    .track-row { display: grid; grid-template-columns: 0.9fr 1.2fr auto auto; gap: 5px; margin-top: 8px; align-items: center; }
+    .track-row input { margin-top: 0 !important; padding: 6px 8px !important; font-size: 0.8rem !important; }
     .status-note { font-size: 0.8rem; margin-top: 8px; color: #ffd166; min-height: 18px; }
   </style>
 </head>
@@ -332,7 +332,7 @@
 
     <div class="admin-section">
       <strong>এক ক্লিকে GitHub আপডেট</strong>
-      <label>GitHub Token (Fine-grained / Classic PAT)
+      <label>GitHub Token (Contents: Read &amp; write)
         <input id="ghTokenInput" type="password" placeholder="github_pat_..." />
       </label>
       <label>Repo (owner/repo)
@@ -350,6 +350,17 @@
         <button id="resetAllBtn" class="btn btn-ghost" type="button">Reset</button>
       </div>
       <div id="ghStatus" class="status-note"></div>
+    </div>
+
+    <div class="admin-section">
+      <strong>মিউজিক প্লেলিস্ট (প্রতিটি ১০ MB+, মোট ৫০ MB+ সাপোর্ট)</strong>
+      <p style="font-size:0.75rem; opacity:0.8; margin-top:4px;">আগে ওপরে Token ও Repo দাও, তারপর যেকোনো গানের পাশের <b>⬆</b> বাটনে চাপলেই গান সরাসরি GitHub-এর <code>songs/</code> ফোল্ডারে আপলোড হয়ে যাবে।</p>
+      <div id="playlistEditor"></div>
+      <div class="controls-row" style="justify-content:flex-start;">
+        <button id="addTrackBtn" class="btn btn-ghost" type="button">+ Add Song</button>
+      </div>
+      <div id="uploadStatus" class="status-note"></div>
+      <label>Sound Volume <input id="adminVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6" /></label>
     </div>
 
     <div class="admin-section">
@@ -388,18 +399,6 @@
       </div>
     </div>
 
-    <div class="admin-section">
-      <strong>মিউজিক প্লেলিস্ট (৪–৫+ গান)</strong>
-      <div id="playlistEditor"></div>
-      <div class="controls-row" style="justify-content:flex-start;">
-        <button id="addTrackBtn" class="btn btn-ghost" type="button">+ Add Song</button>
-        <label class="btn btn-ghost" style="margin:0;cursor:pointer;">
-          Upload MP3 <input id="audioFileInput" type="file" accept="audio/*" style="display:none;" />
-        </label>
-      </div>
-      <label>Sound Volume <input id="adminVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6" /></label>
-    </div>
-
     <div class="admin-section controls-row" style="justify-content:flex-start;">
       <button id="toggleQuizVisBtn" class="btn btn-ghost" type="button">Hide/Show Quiz</button>
       <button id="toggleGiftVisBtn" class="btn btn-ghost" type="button">Hide/Show Gift</button>
@@ -408,7 +407,7 @@
 
   <script id="embeddedStateScript">
     const PIN = "73355";
-    const STORAGE_KEY = "love_sky_config_v6";
+    const STORAGE_KEY = "love_sky_config_v7";
     const defaults = {
       badge: "ENDLESS LOVE SKY",
       title: "For My Heart 💖",
@@ -460,6 +459,7 @@
     const bgAudio = document.getElementById("bgAudio");
     const toggleAudioBtn = document.getElementById("toggleAudioBtn");
     const audioStatus = document.getElementById("audioStatus");
+    const uploadStatus = document.getElementById("uploadStatus");
     const playlistSelect = document.getElementById("playlistSelect");
     const playlistEditor = document.getElementById("playlistEditor");
     const loopModeBtn = document.getElementById("loopModeBtn");
@@ -502,6 +502,60 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    async function uploadAudioToGithub(file, trackIndex) {
+      const token = (state.ghToken || "").trim();
+      const repo = (state.ghRepo || "").trim();
+      const branch = (state.ghBranch || "main").trim();
+      if (!token || !repo) throw new Error("আগে ওপরে GitHub Token ও Repo দাও!");
+
+      const maxBytes = 25 * 1024 * 1024;
+      if (file.size > maxBytes) throw new Error("ফাইলটি ২৫ MB-এর বেশি বড়!");
+
+      const ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp3";
+      const filePath = `songs/song-${trackIndex + 1}.${ext}`;
+
+      const buffer = await file.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      let bin = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      const base64Content = btoa(bin);
+
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json"
+      };
+
+      let sha = "";
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha || "";
+      }
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: `Upload audio ${filePath}`,
+          content: base64Content,
+          branch,
+          ...(sha ? { sha } : {})
+        })
+      });
+
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${putRes.status}`);
+      }
+
+      const [owner, repoName] = repo.split("/");
+      return `https://${owner}.github.io/${repoName}/${filePath}`;
+    }
+
     function renderPlaylistUI() {
       const list = Array.isArray(state.playlist) && state.playlist.length ? state.playlist : defaults.playlist;
       state.currentTrack = Math.max(0, Math.min(list.length - 1, Number(state.currentTrack) || 0));
@@ -511,26 +565,47 @@
       ).join("");
 
       playlistEditor.innerHTML = list.map((t, i) => {
-        const isEmbedded = t.url && t.url.startsWith("data:");
-        const displayUrl = (!t.url || t.url.startsWith("blob:")) ? "" : (isEmbedded ? "[Embedded MP3]" : t.url);
+        const displayUrl = (!t.url || t.url.startsWith("blob:")) ? "" : t.url;
         return `
           <div class="track-row">
             <input type="text" data-idx="${i}" data-field="title" value="${(t.title || "").replace(/"/g, "&quot;")}" placeholder="গান ${i + 1}" />
             <input type="url" data-idx="${i}" data-field="url" value="${displayUrl.replace(/"/g, "&quot;")}" placeholder="https://.../song.mp3" />
-            <button type="button" class="btn btn-ghost" data-del="${i}" style="padding:6px 10px;">✕</button>
+            <label class="btn btn-yes" style="padding:6px 9px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
+              ⬆
+              <input type="file" accept="audio/*" data-upload-idx="${i}" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-ghost" data-del="${i}" style="padding:6px 9px;">✕</button>
           </div>
         `;
       }).join("");
 
-      playlistEditor.querySelectorAll("input").forEach(inp => {
+      playlistEditor.querySelectorAll("input[type='text'], input[type='url']").forEach(inp => {
         inp.addEventListener("input", (e) => {
           const idx = Number(e.target.dataset.idx);
           const field = e.target.dataset.field;
-          const val = e.target.value.trim();
-          if (field === "url" && val === "[Embedded MP3]") return;
-          state.playlist[idx][field] = val;
+          state.playlist[idx][field] = e.target.value.trim();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           playlistSelect.options[idx].textContent = `${idx + 1}. ${state.playlist[idx].title || "Untitled"}`;
+        });
+      });
+
+      playlistEditor.querySelectorAll("input[data-upload-idx]").forEach(fileInp => {
+        fileInp.addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const idx = Number(e.target.dataset.uploadIdx);
+          const title = file.name.replace(/\.[^.]+$/, "");
+          uploadStatus.textContent = `গান ${idx + 1} (${(file.size / 1024 / 1024).toFixed(1)} MB) GitHub-এ আপলোড হচ্ছে...`;
+          try {
+            const pagesUrl = await uploadAudioToGithub(file, idx);
+            state.playlist[idx] = { title, url: pagesUrl };
+            state.currentTrack = idx;
+            syncUI();
+            loadTrack(idx, false);
+            uploadStatus.textContent = `গান ${idx + 1} সফলভাবে আপলোড হয়েছে! ✅ এখন ওপরে 'Push to GitHub' চাপো।`;
+          } catch (err) {
+            uploadStatus.textContent = `ব্যর্থ: ${err.message}`;
+          }
         });
       });
 
@@ -557,7 +632,7 @@
         bgAudio.removeAttribute("src");
         bgAudio.load();
         toggleAudioBtn.textContent = "▶ Play";
-        audioStatus.textContent = "এই গানের স্থায়ী URL নেই। Upload MP3 করো বা .mp3 লিঙ্ক বসাও।";
+        audioStatus.textContent = "এই গানের লিঙ্ক নেই। Admin Panel থেকে ⬆ চেপে আপলোড করো।";
         return;
       }
       bgAudio.src = url;
@@ -571,7 +646,7 @@
           audioStatus.textContent = `বাজছে: ${track.title || "Song"}`;
         }).catch(() => {
           toggleAudioBtn.textContent = "▶ Play";
-          audioStatus.textContent = "আবার Play চাপো বা লিঙ্ক চেক করো।";
+          audioStatus.textContent = "আবার Play চাপো বা ১-২ মিনিট পর চেষ্টা করো।";
         });
       }
     }
@@ -674,27 +749,6 @@
       syncUI();
     });
 
-    document.getElementById("audioFileInput").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const title = file.name.replace(/\.[^.]+$/, "");
-      if (file.size > 3.5 * 1024 * 1024) {
-        state.playlist[state.currentTrack] = { title, url: URL.createObjectURL(file) };
-        syncUI();
-        loadTrack(state.currentTrack, true);
-        audioStatus.textContent = "ফাইল বড় (3.5MB+): শুধু এই ট্যাবে বাজবে। GitHub-এ রাখতে repo-তে MP3 আপলোড করে URL দাও।";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.playlist[state.currentTrack] = { title, url: String(reader.result || "") };
-        syncUI();
-        loadTrack(state.currentTrack, true);
-        audioStatus.textContent = `এম্বেড হয়েছে: ${title} (এবার Push to GitHub চাপো)`;
-      };
-      reader.readAsDataURL(file);
-    });
-
     playlistSelect.addEventListener("change", (e) => loadTrack(Number(e.target.value), true));
     document.getElementById("prevTrackBtn").addEventListener("click", () => loadTrack(state.currentTrack - 1, true));
     document.getElementById("nextTrackBtn").addEventListener("click", () => loadTrack(state.currentTrack + 1, true));
@@ -714,7 +768,7 @@
           loadTrack(firstIdx, true);
           return;
         }
-        audioStatus.textContent = "কোনো গান নেই। Upload MP3 করো বা .mp3 লিঙ্ক বসাও।";
+        audioStatus.textContent = "কোনো গান নেই। Admin Panel থেকে ⬆ চেপে আপলোড করো।";
         return;
       }
       if (!bgAudio.src || bgAudio.src !== currentUrl) {
@@ -726,7 +780,7 @@
           toggleAudioBtn.textContent = "⏸ Pause";
           audioStatus.textContent = `বাজছে: ${state.playlist[state.currentTrack].title || "Song"}`;
         }).catch(() => {
-          audioStatus.textContent = "অডিও প্লে করা যাচ্ছে না।";
+          audioStatus.textContent = "অডিও প্লে করা যাচ্ছে না—১-২ মিনিট পর চেষ্টা করো।";
         });
       } else {
         bgAudio.pause();
@@ -741,8 +795,8 @@
       const reasons = {
         1: "লোডিং মাঝপথে বন্ধ হয়েছে।",
         2: "নেটওয়ার্ক বা লিঙ্ক সমস্যা।",
-        3: "অডিও ডিকোড করা যাচ্ছে না।",
-        4: "URL খালি বা ফরম্যাট সাপোর্ট করছে না।"
+        3: "অডিও ডিকোড করা যাচ্ছে না (আসল MP3 ফাইল দাও)।",
+        4: "ফাইল এখনো GitHub Pages-এ লাইভ হয়নি বা ফরম্যাট ভুল।"
       };
       audioStatus.textContent = reasons[errCode] || "অডিও প্লে করা যাচ্ছে না।";
     });
@@ -774,6 +828,8 @@
     let unlocked = false;
 
     function buildExportHtml() {
+      ghStatus.textContent = "";
+      uploadStatus.textContent = "";
       adminPanel.classList.remove("open");
       giftModal.classList.remove("open");
       unlocked = false;
