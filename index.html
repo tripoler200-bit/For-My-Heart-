@@ -94,7 +94,7 @@
     }
     .love-quiz-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
     .love-quiz-sub { font-size: 0.9rem; min-height: 22px; margin-bottom: 14px; opacity: 0.9; }
-    .quiz-btn-row { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 48px; }
+    .quiz-btn-row { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 48px; flex-wrap: wrap; }
     .btn {
       border: none;
       border-radius: 999px;
@@ -103,6 +103,7 @@
       cursor: pointer;
       font-size: 0.95rem;
       transition: transform 0.2s ease, opacity 0.2s ease;
+      white-space: nowrap;
     }
     .btn-yes {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -274,10 +275,10 @@
   <canvas id="skyCanvas"></canvas>
 
   <main class="card">
-    <div id="heroBadge" class="badge">JUST FOR YOU 💕</div>
-    <h1 id="heroTitle">My Heart 💖</h1>
+    <div id="heroBadge" class="badge">ENDLESS LOVE SKY</div>
+    <h1 id="heroTitle">For My Heart 💖</h1>
     <p class="subtitle" id="heroSub">
-
+      I love you, I miss you — প্রতিটি ভাসমান তারায় তোমার জন্য আমার ভালোবাসা লুকানো আছে।
     </p>
 
     <div id="loveQuizBox" class="love-quiz-box">
@@ -285,12 +286,12 @@
       <div id="loveQuizSub" class="love-quiz-sub">সত্যি করে বলো কিন্তু! 🥰</div>
       <div class="quiz-btn-row">
         <button id="btnYesLove" class="btn btn-yes" type="button">হ্যাঁ, অনেক! ❤️</button>
-        <button id="btnNoLove" class="btn btn-no" type="button">না 💔</button>
+        <button id="btnNoLove" class="btn btn-no" type="button">না 😜</button>
       </div>
     </div>
 
     <button id="openGiftBtn" class="btn btn-gift" type="button">
-      🎁 Open Your Gift (তোমার গিফট)
+      🎁 Open Your Gift (তোমার সারপ্রাইজ গিফট)
     </button>
 
     <div class="controls-row">
@@ -411,8 +412,9 @@
 
   <script id="embeddedStateScript">
     const PIN = "73355";
-    const STORAGE_KEY = "love_sky_config_v8";
+    const STORAGE_KEY = "love_sky_config_v9";
     const defaults = {
+      stateVersion: 0,
       badge: "ENDLESS LOVE SKY",
       title: "For My Heart 💖",
       sub: "I love you, I miss you — প্রতিটি ভাসমান তারায় তোমার জন্য আমার ভালোবাসা লুকানো আছে।",
@@ -453,31 +455,27 @@
   <script>
     const embedded = window.__EMBEDDED_STATE__ || null;
     let state = { ...defaults };
-    if (embedded) state = { ...defaults, ...embedded };
-
     let localSaved = null;
     try {
       localSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     } catch (_) {}
 
-    if (localSaved) {
-      state = { ...state, ...localSaved };
-      if (embedded && Array.isArray(embedded.playlist)) {
-        const mergedPlaylist = embedded.playlist.map((embTrack, idx) => {
-          const locTrack = Array.isArray(localSaved.playlist) ? localSaved.playlist[idx] : null;
-          const embUrl = (embTrack && embTrack.url) || "";
-          const locUrl = (locTrack && locTrack.url && !locTrack.url.startsWith("blob:")) ? locTrack.url : "";
-          return {
-            title: (locTrack && locTrack.title) || (embTrack && embTrack.title) || `Song ${idx + 1}`,
-            url: embUrl || locUrl
-          };
-        });
-        state.playlist = mergedPlaylist;
-        if (typeof embedded.defaultTrack === "number") {
-          state.defaultTrack = embedded.defaultTrack;
-          state.currentTrack = embedded.defaultTrack;
-        }
-      }
+    const embVer = embedded && typeof embedded.stateVersion === "number" ? embedded.stateVersion : 0;
+    const locVer = localSaved && typeof localSaved.stateVersion === "number" ? localSaved.stateVersion : 0;
+
+    if (embedded && embVer >= locVer) {
+      state = {
+        ...defaults,
+        ...embedded,
+        ghToken: (localSaved && localSaved.ghToken) || embedded.ghToken || "",
+        ghRepo: (localSaved && localSaved.ghRepo) || embedded.ghRepo || "",
+        ghBranch: (localSaved && localSaved.ghBranch) || embedded.ghBranch || "main",
+        ghPath: (localSaved && localSaved.ghPath) || embedded.ghPath || "index.html"
+      };
+      state.currentTrack = typeof embedded.defaultTrack === "number" ? embedded.defaultTrack : 0;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } else if (localSaved) {
+      state = { ...defaults, ...localSaved };
     }
 
     const bgLayer = document.getElementById("bgLayer");
@@ -495,6 +493,11 @@
     const ghStatus = document.getElementById("ghStatus");
 
     let pendingAutoplayRetry = false;
+
+    function markDirty() {
+      state.stateVersion = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
 
     function formatLetterText(raw) {
       return String(raw || "").replace(/\*\*/g, "").trim();
@@ -617,7 +620,7 @@
           const idx = Number(e.target.dataset.idx);
           const field = e.target.dataset.field;
           state.playlist[idx][field] = e.target.value.trim();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          markDirty();
           const star = idx === state.defaultTrack ? " ★" : "";
           playlistSelect.options[idx].textContent = `${idx + 1}. ${state.playlist[idx].title || "Untitled"}${star}`;
         });
@@ -628,6 +631,7 @@
           const idx = Number(btn.dataset.default);
           state.defaultTrack = idx;
           state.currentTrack = idx;
+          markDirty();
           syncUI();
           loadTrack(idx, true);
           uploadStatus.textContent = `গান ${idx + 1} ডিফল্ট অটো-প্লে হিসেবে সেট হয়েছে! ★ এখন 'Push to GitHub' চাপো।`;
@@ -646,6 +650,7 @@
             state.playlist[idx] = { title, url: pagesUrl };
             state.defaultTrack = idx;
             state.currentTrack = idx;
+            markDirty();
             syncUI();
             loadTrack(idx, false);
             uploadStatus.textContent = `গান ${idx + 1} আপলোড ও ডিফল্ট সেট হয়েছে! ✅ এবার 'Push to GitHub' চাপো।`;
@@ -661,6 +666,7 @@
           const delIdx = Number(btn.dataset.del);
           state.playlist.splice(delIdx, 1);
           if (state.defaultTrack >= state.playlist.length) state.defaultTrack = 0;
+          markDirty();
           syncUI();
         });
       });
@@ -751,6 +757,7 @@
     const bindInput = (id, key, isNum = false) => {
       document.getElementById(id).addEventListener("input", (e) => {
         state[key] = isNum ? Number(e.target.value) : e.target.value;
+        markDirty();
         syncUI();
       });
     };
@@ -779,6 +786,7 @@
     document.getElementById("applyBgUrlBtn").addEventListener("click", () => {
       state.bgMediaUrl = document.getElementById("bgMediaUrlInput").value.trim();
       state.bgMediaType = "";
+      markDirty();
       syncUI();
     });
     document.getElementById("bgMediaFileInput").addEventListener("change", (e) => {
@@ -791,11 +799,13 @@
     document.getElementById("clearBgMediaBtn").addEventListener("click", () => {
       state.bgMediaUrl = "";
       state.bgMediaType = "";
+      markDirty();
       syncUI();
     });
 
     document.getElementById("addTrackBtn").addEventListener("click", () => {
       state.playlist.push({ title: `Song ${state.playlist.length + 1}`, url: "" });
+      markDirty();
       syncUI();
     });
 
@@ -806,7 +816,7 @@
     loopModeBtn.addEventListener("click", () => {
       state.restartMode = state.restartMode === "same" ? "next" : "same";
       loopModeBtn.textContent = state.restartMode === "same" ? "🔄 Same Restart" : "⏭ Next Song";
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      markDirty();
     });
 
     toggleAudioBtn.addEventListener("click", () => {
@@ -898,8 +908,10 @@
       giftModal.classList.remove("open");
       unlocked = false;
 
+      const stamp = Date.now();
       const exportState = {
         ...state,
+        stateVersion: stamp,
         currentTrack: state.defaultTrack,
         ghToken: "",
         bgMediaUrl: state.bgMediaUrl && state.bgMediaUrl.startsWith("blob:") ? "" : state.bgMediaUrl,
@@ -913,13 +925,19 @@
       const prevTokenVal = tokenInput ? tokenInput.value : "";
       if (tokenInput) tokenInput.value = "";
 
-      const rawHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const clone = document.documentElement.cloneNode(true);
+      const embedScript = clone.querySelector("#embeddedStateScript");
+      if (embedScript) {
+        embedScript.textContent = `
+    const PIN = "73355";
+    const STORAGE_KEY = "love_sky_config_v9";
+    const defaults = ${JSON.stringify(defaults)};
+    window.__EMBEDDED_STATE__ = ${JSON.stringify(exportState)};
+  `;
+      }
       if (tokenInput) tokenInput.value = prevTokenVal;
 
-      return rawHtml.replace(
-        "window.__EMBEDDED_STATE__ = null;",
-        "window.__EMBEDDED_STATE__ = " + JSON.stringify(exportState) + ";"
-      );
+      return `<!-- build:${stamp} -->\n<!DOCTYPE html>\n` + clone.outerHTML;
     }
 
     function toBase64Utf8(str) {
@@ -958,7 +976,7 @@
           method: "PUT",
           headers: { ...headers, "Content-Type": "application/json" },
           body: JSON.stringify({
-            message: "Update love sky page from Admin Panel",
+            message: `Update love sky page (${new Date().toISOString()})`,
             content,
             branch,
             ...(sha ? { sha } : {})
@@ -968,7 +986,9 @@
           const err = await putRes.json().catch(() => ({}));
           throw new Error(err.message || `HTTP ${putRes.status}`);
         }
-        ghStatus.textContent = "সফলভাবে GitHub-এ আপডেট হয়েছে! ✅";
+        state.stateVersion = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        ghStatus.textContent = "সফলভাবে GitHub-এ আপডেট হয়েছে! ✅ (১-২ মিনিটে সবার কাছে যাবে)";
       } catch (err) {
         ghStatus.textContent = "ব্যর্থ: " + err.message;
       } finally {
@@ -1039,16 +1059,26 @@
       "না বাটনে ক্লিক করা নিষেধ! ❤️"
     ];
     let noCount = 0;
+    let noEscaped = false;
 
     function moveNo() {
       noCount++;
       quizSub.textContent = funnyLines[noCount % funnyLines.length];
-      btnYes.style.transform = `scale(${Math.min(1 + noCount * 0.08, 1.45)})`;
-      btnNo.style.position = "fixed";
-      const maxX = Math.max(16, window.innerWidth - btnNo.offsetWidth - 16);
-      const maxY = Math.max(16, window.innerHeight - btnNo.offsetHeight - 16);
-      btnNo.style.left = Math.floor(Math.random() * maxX) + "px";
-      btnNo.style.top = Math.floor(Math.random() * maxY) + "px";
+      btnYes.style.transform = `scale(${Math.min(1 + noCount * 0.08, 1.35)})`;
+      if (!noEscaped) {
+        const rect = btnNo.getBoundingClientRect();
+        btnNo.style.position = "fixed";
+        btnNo.style.left = rect.left + "px";
+        btnNo.style.top = rect.top + "px";
+        btnNo.style.width = rect.width + "px";
+        btnNo.style.height = rect.height + "px";
+        noEscaped = true;
+      }
+      const pad = 16;
+      const maxX = Math.max(pad, window.innerWidth - btnNo.offsetWidth - pad);
+      const maxY = Math.max(pad, window.innerHeight - btnNo.offsetHeight - pad);
+      btnNo.style.left = Math.round(pad + Math.random() * (maxX - pad)) + "px";
+      btnNo.style.top = Math.round(pad + Math.random() * (maxY - pad)) + "px";
     }
 
     btnNo.addEventListener("mouseenter", moveNo);
@@ -1062,7 +1092,17 @@
       spawnBurst(36);
     });
 
-    document.getElementById("resetQuizBtn").addEventListener("click", () => location.reload());
+    document.getElementById("resetQuizBtn").addEventListener("click", () => {
+      noCount = 0;
+      noEscaped = false;
+      btnNo.style.position = "";
+      btnNo.style.left = "";
+      btnNo.style.top = "";
+      btnNo.style.width = "";
+      btnNo.style.height = "";
+      btnNo.style.display = "";
+      location.reload();
+    });
     document.getElementById("burstBtn").addEventListener("click", () => spawnBurst(28));
     openGiftBtn.addEventListener("click", () => giftModal.classList.add("open"));
     document.getElementById("closeGiftBtn").addEventListener("click", () => giftModal.classList.remove("open"));
@@ -1093,7 +1133,7 @@
     });
     document.getElementById("resetAllBtn").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEY);
-      state = { ...defaults };
+      state = { ...defaults, stateVersion: Date.now() };
       syncUI();
     });
 
