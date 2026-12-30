@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="bn" style="--accent: #ff4b7d; --accent-2: #ffb347; --bg-tint: #240713; --text-color: #fff0f6; --card-bg: rgba(36, 7, 19, 0.76); --text-opacity: 1;"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>For My Love</title>
   <style>
     :root {
@@ -130,6 +131,10 @@
       padding: 9px 14px;
       font-size: 0.86rem;
     }
+    .btn-active-star {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #1e050e;
+    }
     .audio-box {
       margin-top: 16px;
       padding: 12px 14px;
@@ -217,7 +222,7 @@
       right: 16px;
       bottom: 72px;
       z-index: 120;
-      width: min(410px, calc(100vw - 32px));
+      width: min(420px, calc(100vw - 32px));
       max-height: 80vh;
       overflow-y: auto;
       background: #1b0610;
@@ -255,34 +260,38 @@
     .color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
     .color-grid input[type="color"] { width: 100%; height: 34px; border: none; border-radius: 8px; background: transparent; cursor: pointer; }
     .admin-panel input[type="range"] { width: 100%; margin-top: 4px; }
-    .track-row { display: grid; grid-template-columns: 0.9fr 1.2fr auto auto; gap: 5px; margin-top: 8px; align-items: center; }
+    .track-row { display: grid; grid-template-columns: 0.85fr 1.1fr auto auto auto; gap: 5px; margin-top: 8px; align-items: center; }
     .track-row input { margin-top: 0 !important; padding: 6px 8px !important; font-size: 0.8rem !important; }
     .status-note { font-size: 0.8rem; margin-top: 8px; color: #ffd166; min-height: 18px; }
   </style>
 </head>
 <body>
   <div id="bgLayer" class="bg-media-layer">
-    <img id="bgImage" alt="Background">
-    <video id="bgVideo" autoplay="" loop="" muted="" playsinline=""></video>
+    <img id="bgImage" alt="Background" />
+    <video id="bgVideo" autoplay loop muted playsinline></video>
   </div>
   <div class="bg-overlay"></div>
-  <canvas id="skyCanvas" width="1205" height="734"></canvas>
+  <canvas id="skyCanvas"></canvas>
 
   <main class="card">
     <div id="heroBadge" class="badge">ENDLESS LOVE SKY</div>
     <h1 id="heroTitle">For My Heart 💖</h1>
-    <p class="subtitle" id="heroSub">I love you, I miss you — প্রতিটি ভাসমান তারায় তোমার জন্য আমার ভালোবাসা লুকানো আছে।</p>
+    <p class="subtitle" id="heroSub">
+      I love you, I miss you — প্রতিটি ভাসমান তারায় তোমার জন্য আমার ভালোবাসা লুকানো আছে।
+    </p>
 
     <div id="loveQuizBox" class="love-quiz-box">
       <div id="quizTitleText" class="love-quiz-title">তুমি কি আমাকে ভালোবাসো? 🥺❤️</div>
-      <div id="loveQuizSub" class="love-quiz-sub">হাত ফসকে যাচ্ছে নাকি? 'হ্যাঁ' তে চাপো! 😂</div>
+      <div id="loveQuizSub" class="love-quiz-sub">সত্যি করে বলো কিন্তু! 🥰</div>
       <div class="quiz-btn-row">
-        <button id="btnYesLove" class="btn btn-yes" type="button" style="transform: scale(1.16);">হ্যাঁ, অনেক! ❤️</button>
-        <button id="btnNoLove" class="btn btn-no" type="button" style="position: fixed; left: 161px; top: 663px;">না 💔</button>
+        <button id="btnYesLove" class="btn btn-yes" type="button">হ্যাঁ, অনেক! ❤️</button>
+        <button id="btnNoLove" class="btn btn-no" type="button">না 😜</button>
       </div>
     </div>
 
-    <button id="openGiftBtn" class="btn btn-gift" type="button">🎁 Open Your Gift </button>
+    <button id="openGiftBtn" class="btn btn-gift" type="button">
+      🎁 Open Your Gift (তোমার সারপ্রাইজ গিফট)
+    </button>
 
     <div class="controls-row">
       <button id="burstBtn" class="btn btn-ghost" type="button">✨ Burst Hearts</button>
@@ -294,36 +303,23 @@
         <button id="prevTrackBtn" class="btn btn-ghost" type="button">⏮</button>
         <button id="toggleAudioBtn" class="btn btn-yes" type="button">▶ Play</button>
         <button id="nextTrackBtn" class="btn btn-ghost" type="button">⏭</button>
-        <select id="playlistSelect" aria-label="Choose a song"><option value="0" selected="">1. Song 1</option><option value="1">2. Song 2</option><option value="2">3. Song 3</option><option value="3">4. Song 4</option><option value="4">5. Song 5</option></select>
+        <select id="playlistSelect" aria-label="Choose a song"></select>
       </div>
       <div class="audio-bottom">
         <span>Volume:</span>
-        <input id="quickVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6" style="width:110px;">
+        <input id="quickVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6" style="width:110px;" />
         <button id="loopModeBtn" class="btn btn-ghost" type="button">🔄 Same Restart</button>
       </div>
-      <div id="audioStatus" class="audio-msg">কোনো গান নেই। Admin Panel থেকে ⬆ চেপে আপলোড করো।</div>
+      <div id="audioStatus" class="audio-msg"></div>
     </div>
-    <audio id="bgAudio" preload="metadata"></audio>
+    <audio id="bgAudio" preload="auto"></audio>
   </main>
 
   <div id="giftModal" class="gift-modal" aria-hidden="true">
     <div class="gift-box">
-      <h2 id="giftHeading">🎉 তোমার গিফট!</h2>
-      <div id="giftLetter" class="gift-scroll">জানো, তোমাকে প্রথম যেদিন দেখেছিলাম, সেদিন হয়তো ভাবিনি যে একদিন তুমি আমার কাছে এতটা স্পেশাল হয়ে উঠবে।
-
-একই ক্লাসে থেকেও কখনো সাহস করে তোমার সঙ্গে কথা বলা হয়নি। দূর থেকে দেখতাম, আর তোমার মিষ্টি হাসি আর সুন্দর স্বভাবটা ভালো লাগত।
-
-একদিন অনেক সাহস করে তোমার সঙ্গে কথা বলতে গেলাম। সত্যি বলতে, সেদিন এতটাই নার্ভাস ছিলাম যে কী বলব, সেটাই ভুলে গিয়েছিলাম! 🥹
-
-তারপর ধীরে ধীরে আমাদের কথা শুরু হলো, পরিচয় হলো। আর এভাবেই তুমি আমার ছোট্ট পৃথিবীর একজন বিশেষ মানুষ হয়ে উঠলে।
-
-জানি না আমাদের গল্পটা ভবিষ্যতে কোথায় গিয়ে পৌঁছাবে, তবে শুরুটা আমার কাছে সবসময় সুন্দর হয়ে থাকবে।
-
-আমি জানি না ভবিষ্যতে কী হবে, তবে মনের ভেতর ছোট্ট একটা ইচ্ছা আছে—যদি সম্ভব হয়, তোমাকে আমার জীবনের সেই মানুষটা হিসেবে পেতে চাই, যার সঙ্গে সারাজীবন কাটানোর স্বপ্ন দেখতে পারব।
-
-আমি চাই, সময়ের সঙ্গে আমাদের পরিচয় আরও গভীর হোক, বিশ্বাস আর ভালোবাসা দিয়ে সুন্দর একটা সম্পর্ক তৈরি হোক।
-
-হয়তো জানি না তুমি আমার গল্পের শেষ পর্যন্ত থাকবে কি না, কিন্তু আমি মন থেকে চাই, আমার গল্পের শেষ পাতাটাও যেন তোমাকে নিয়েই লেখা হয়। 🥹❤️</div>
+      <h2 id="giftHeading">🎉 তোমার সারপ্রাইজ গিফট!</h2>
+      <div id="giftLetter" class="gift-scroll">তুমি আমার জীবনের সবচেয়ে সুন্দর অনুভূতি।
+যতদিন থাকবো, ঠিক এভাবেই তোমাকে ভালোবেসে যাবো। ❤️</div>
       <button id="closeGiftBtn" class="btn btn-yes" type="button">বন্ধ করো</button>
     </div>
   </div>
@@ -341,19 +337,19 @@
     <div class="admin-section">
       <strong>এক ক্লিকে GitHub আপডেট</strong>
       <label>GitHub Token (Contents: Read &amp; write)
-        <input id="ghTokenInput" type="password" placeholder="github_pat_...">
+        <input id="ghTokenInput" type="password" placeholder="github_pat_..." />
       </label>
       <label>Repo (owner/repo)
-        <input id="ghRepoInput" type="text" placeholder="username/my-love-site">
+        <input id="ghRepoInput" type="text" placeholder="username/my-love-site" />
       </label>
       <label>Branch
-        <input id="ghBranchInput" type="text" value="main">
+        <input id="ghBranchInput" type="text" value="main" />
       </label>
       <label>File Path
-        <input id="ghPathInput" type="text" value="index.html">
+        <input id="ghPathInput" type="text" value="index.html" />
       </label>
       <div class="controls-row" style="justify-content:flex-start;">
-        <button id="pushGithubBtn" class="btn btn-yes" type="button" disabled="">🚀 Push to GitHub</button>
+        <button id="pushGithubBtn" class="btn btn-yes" type="button">🚀 Push to GitHub</button>
         <button id="downloadHtmlBtn" class="btn btn-ghost" type="button">⬇ HTML</button>
         <button id="resetAllBtn" class="btn btn-ghost" type="button">Reset</button>
       </div>
@@ -362,95 +358,45 @@
 
     <div class="admin-section">
       <strong>মিউজিক প্লেলিস্ট (প্রতিটি ১০ MB+, মোট ৫০ MB+ সাপোর্ট)</strong>
-      <p style="font-size:0.75rem; opacity:0.8; margin-top:4px;">আগে ওপরে Token ও Repo দাও, তারপর যেকোনো গানের পাশের <b>⬆</b> বাটনে চাপলেই গান সরাসরি GitHub-এর <code>songs/</code> ফোল্ডারে আপলোড হয়ে যাবে।</p>
-      <div id="playlistEditor">
-          <div class="track-row">
-            <input type="text" data-idx="0" data-field="title" value="Song 1" placeholder="গান 1">
-            <input type="url" data-idx="0" data-field="url" value="" placeholder="https://.../song.mp3">
-            <label class="btn btn-yes" style="padding:6px 9px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
-              ⬆
-              <input type="file" accept="audio/*" data-upload-idx="0" style="display:none;">
-            </label>
-            <button type="button" class="btn btn-ghost" data-del="0" style="padding:6px 9px;">✕</button>
-          </div>
-        
-          <div class="track-row">
-            <input type="text" data-idx="1" data-field="title" value="Song 2" placeholder="গান 2">
-            <input type="url" data-idx="1" data-field="url" value="" placeholder="https://.../song.mp3">
-            <label class="btn btn-yes" style="padding:6px 9px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
-              ⬆
-              <input type="file" accept="audio/*" data-upload-idx="1" style="display:none;">
-            </label>
-            <button type="button" class="btn btn-ghost" data-del="1" style="padding:6px 9px;">✕</button>
-          </div>
-        
-          <div class="track-row">
-            <input type="text" data-idx="2" data-field="title" value="Song 3" placeholder="গান 3">
-            <input type="url" data-idx="2" data-field="url" value="" placeholder="https://.../song.mp3">
-            <label class="btn btn-yes" style="padding:6px 9px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
-              ⬆
-              <input type="file" accept="audio/*" data-upload-idx="2" style="display:none;">
-            </label>
-            <button type="button" class="btn btn-ghost" data-del="2" style="padding:6px 9px;">✕</button>
-          </div>
-        
-          <div class="track-row">
-            <input type="text" data-idx="3" data-field="title" value="Song 4" placeholder="গান 4">
-            <input type="url" data-idx="3" data-field="url" value="" placeholder="https://.../song.mp3">
-            <label class="btn btn-yes" style="padding:6px 9px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
-              ⬆
-              <input type="file" accept="audio/*" data-upload-idx="3" style="display:none;">
-            </label>
-            <button type="button" class="btn btn-ghost" data-del="3" style="padding:6px 9px;">✕</button>
-          </div>
-        
-          <div class="track-row">
-            <input type="text" data-idx="4" data-field="title" value="Song 5" placeholder="গান 5">
-            <input type="url" data-idx="4" data-field="url" value="" placeholder="https://.../song.mp3">
-            <label class="btn btn-yes" style="padding:6px 9px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
-              ⬆
-              <input type="file" accept="audio/*" data-upload-idx="4" style="display:none;">
-            </label>
-            <button type="button" class="btn btn-ghost" data-del="4" style="padding:6px 9px;">✕</button>
-          </div>
-        </div>
+      <p style="font-size:0.75rem; opacity:0.8; margin-top:4px;"><b>★</b> দিয়ে যে গানটা সেট করবে, ওয়েবসাইটে ঢুকলেই সেটাই অটো বাজবে। <b>⬆</b> দিয়ে GitHub-এর <code>songs/</code> ফোল্ডারে আপলোড করো, তারপর <b>Push to GitHub</b> চাপো।</p>
+      <div id="playlistEditor"></div>
       <div class="controls-row" style="justify-content:flex-start;">
         <button id="addTrackBtn" class="btn btn-ghost" type="button">+ Add Song</button>
       </div>
       <div id="uploadStatus" class="status-note"></div>
-      <label>Sound Volume <input id="adminVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6"></label>
+      <label>Sound Volume <input id="adminVolumeRange" type="range" min="0" max="1" step="0.02" value="0.6" /></label>
     </div>
 
     <div class="admin-section">
       <strong>সব লেখা পরিবর্তন</strong>
-      <label>Badge <input id="badgeInput" type="text"></label>
-      <label>Title <input id="titleInput" type="text"></label>
+      <label>Badge <input id="badgeInput" type="text" /></label>
+      <label>Title <input id="titleInput" type="text" /></label>
       <label>Subtitle <textarea id="subInput"></textarea></label>
-      <label>Quiz Question <input id="quizTitleInput" type="text"></label>
-      <label>Yes Button <input id="yesTextInput" type="text"></label>
-      <label>No Button <input id="noTextInput" type="text"></label>
-      <label>Gift Button <input id="giftBtnInput" type="text"></label>
-      <label>Gift Heading <input id="giftHeadingInput" type="text"></label>
+      <label>Quiz Question <input id="quizTitleInput" type="text" /></label>
+      <label>Yes Button <input id="yesTextInput" type="text" /></label>
+      <label>No Button <input id="noTextInput" type="text" /></label>
+      <label>Gift Button <input id="giftBtnInput" type="text" /></label>
+      <label>Gift Heading <input id="giftHeadingInput" type="text" /></label>
       <label>Gift Letter <textarea id="giftLetterInput"></textarea></label>
-      <label>Floating Words (কমা দিয়ে আলাদা করো) <input id="floatingWordsInput" type="text"></label>
+      <label>Floating Words (কমা দিয়ে আলাদা করো) <input id="floatingWordsInput" type="text" /></label>
     </div>
 
     <div class="admin-section">
       <strong>রঙ ও অপাসিটি</strong>
       <div class="color-grid">
-        <label>Accent <input id="accentColor" type="color" value="#ff4b7d"></label>
-        <label>Accent 2 <input id="accent2Color" type="color" value="#ffb347"></label>
-        <label>BG Tint <input id="bgTintColor" type="color" value="#240713"></label>
-        <label>Text Color <input id="textColorInput" type="color" value="#fff0f6"></label>
+        <label>Accent <input id="accentColor" type="color" value="#ff4b7d" /></label>
+        <label>Accent 2 <input id="accent2Color" type="color" value="#ffb347" /></label>
+        <label>BG Tint <input id="bgTintColor" type="color" value="#240713" /></label>
+        <label>Text Color <input id="textColorInput" type="color" value="#fff0f6" /></label>
       </div>
-      <label>Card Opacity <input id="cardOpacityRange" type="range" min="0.2" max="1" step="0.02" value="0.76"></label>
-      <label>Text Opacity <input id="textOpacityRange" type="range" min="0.25" max="1" step="0.02" value="1"></label>
+      <label>Card Opacity <input id="cardOpacityRange" type="range" min="0.2" max="1" step="0.02" value="0.76" /></label>
+      <label>Text Opacity <input id="textOpacityRange" type="range" min="0.25" max="1" step="0.02" value="1" /></label>
     </div>
 
     <div class="admin-section">
       <strong>ব্যাকগ্রাউন্ড ছবি / ভিডিও</strong>
-      <label>Image or Video URL <input id="bgMediaUrlInput" type="url" placeholder="https://..."></label>
-      <label>Upload Photo/Video <input id="bgMediaFileInput" type="file" accept="image/*,video/*"></label>
+      <label>Image or Video URL <input id="bgMediaUrlInput" type="url" placeholder="https://..." /></label>
+      <label>Upload Photo/Video <input id="bgMediaFileInput" type="file" accept="image/*,video/*" /></label>
       <div class="controls-row" style="justify-content:flex-start;">
         <button id="applyBgUrlBtn" class="btn btn-ghost" type="button">Apply URL</button>
         <button id="clearBgMediaBtn" class="btn btn-ghost" type="button">Clear BG</button>
@@ -465,7 +411,7 @@
 
   <script id="embeddedStateScript">
     const PIN = "73355";
-    const STORAGE_KEY = "love_sky_config_v7";
+    const STORAGE_KEY = "love_sky_config_v8";
     const defaults = {
       badge: "ENDLESS LOVE SKY",
       title: "For My Heart 💖",
@@ -492,6 +438,7 @@
         { title: "Song 4", url: "" },
         { title: "Song 5", url: "" }
       ],
+      defaultTrack: 0,
       currentTrack: 0,
       restartMode: "same",
       volume: 0.6,
@@ -500,16 +447,38 @@
       ghBranch: "main",
       ghPath: "index.html"
     };
-    window.__EMBEDDED_STATE__ = {"badge":"ENDLESS LOVE SKY","title":"For My Heart 💖","sub":"I love you, I miss you — প্রতিটি ভাসমান তারায় তোমার জন্য আমার ভালোবাসা লুকানো আছে।","quizTitle":"তুমি কি আমাকে ভালোবাসো? 🥺❤️","yesText":"হ্যাঁ, অনেক! ❤️","noText":"না 💔","giftBtn":"🎁 Open Your Gift ","giftHeading":"🎉 তোমার গিফট!","giftLetter":"জানো, তোমাকে প্রথম যেদিন দেখেছিলাম, সেদিন হয়তো ভাবিনি যে একদিন তুমি আমার কাছে এতটা স্পেশাল হয়ে উঠবে।\n\nএকই ক্লাসে থেকেও কখনো সাহস করে তোমার সঙ্গে কথা বলা হয়নি। দূর থেকে দেখতাম, আর তোমার মিষ্টি হাসি আর সুন্দর স্বভাবটা ভালো লাগত।\n\nএকদিন অনেক সাহস করে তোমার সঙ্গে কথা বলতে গেলাম। সত্যি বলতে, সেদিন এতটাই নার্ভাস ছিলাম যে কী বলব, সেটাই ভুলে গিয়েছিলাম! 🥹\n\nতারপর ধীরে ধীরে আমাদের কথা শুরু হলো, পরিচয় হলো। আর এভাবেই তুমি আমার ছোট্ট পৃথিবীর একজন বিশেষ মানুষ হয়ে উঠলে।\n\nজানি না আমাদের গল্পটা ভবিষ্যতে কোথায় গিয়ে পৌঁছাবে, তবে শুরুটা আমার কাছে সবসময় সুন্দর হয়ে থাকবে।\n\nআমি জানি না ভবিষ্যতে কী হবে, তবে মনের ভেতর ছোট্ট একটা ইচ্ছা আছে—যদি সম্ভব হয়, তোমাকে আমার জীবনের সেই মানুষটা হিসেবে পেতে চাই, যার সঙ্গে সারাজীবন কাটানোর স্বপ্ন দেখতে পারব।\n\nআমি চাই, সময়ের সঙ্গে আমাদের পরিচয় আরও গভীর হোক, বিশ্বাস আর ভালোবাসা দিয়ে সুন্দর একটা সম্পর্ক তৈরি হোক।\n\n**হয়তো জানি না তুমি আমার গল্পের শেষ পর্যন্ত থাকবে কি না, কিন্তু আমি মন থেকে চাই, আমার গল্পের শেষ পাতাটাও যেন তোমাকে নিয়েই লেখা হয়।** 🥹❤️","floatingWords":"I Love You ❤️, I Miss You 💕, তোমাকে ভালোবাসি 💖, ✨, 💗","accent":"#ff4b7d","accent2":"#ffb347","bgTint":"#240713","textColor":"#fff0f6","cardOpacity":0.76,"textOpacity":1,"bgMediaUrl":"","bgMediaType":"","playlist":[{"title":"Song 1","url":""},{"title":"Song 2","url":""},{"title":"Song 3","url":""},{"title":"Song 4","url":""},{"title":"Song 5","url":""}],"currentTrack":0,"restartMode":"same","volume":0.6,"ghToken":"","ghRepo":"tripoler200-bit/For-My-Heart-","ghBranch":"main","ghPath":"index.html"};
+    window.__EMBEDDED_STATE__ = null;
   </script>
 
   <script>
+    const embedded = window.__EMBEDDED_STATE__ || null;
     let state = { ...defaults };
-    if (window.__EMBEDDED_STATE__) state = { ...defaults, ...window.__EMBEDDED_STATE__ };
+    if (embedded) state = { ...defaults, ...embedded };
+
+    let localSaved = null;
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (saved) state = { ...state, ...saved };
+      localSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
     } catch (_) {}
+
+    if (localSaved) {
+      state = { ...state, ...localSaved };
+      if (embedded && Array.isArray(embedded.playlist)) {
+        const mergedPlaylist = embedded.playlist.map((embTrack, idx) => {
+          const locTrack = Array.isArray(localSaved.playlist) ? localSaved.playlist[idx] : null;
+          const embUrl = (embTrack && embTrack.url) || "";
+          const locUrl = (locTrack && locTrack.url && !locTrack.url.startsWith("blob:")) ? locTrack.url : "";
+          return {
+            title: (locTrack && locTrack.title) || (embTrack && embTrack.title) || `Song ${idx + 1}`,
+            url: embUrl || locUrl
+          };
+        });
+        state.playlist = mergedPlaylist;
+        if (typeof embedded.defaultTrack === "number") {
+          state.defaultTrack = embedded.defaultTrack;
+          state.currentTrack = embedded.defaultTrack;
+        }
+      }
+    }
 
     const bgLayer = document.getElementById("bgLayer");
     const bgImage = document.getElementById("bgImage");
@@ -524,6 +493,8 @@
     const quickVolumeRange = document.getElementById("quickVolumeRange");
     const adminVolumeRange = document.getElementById("adminVolumeRange");
     const ghStatus = document.getElementById("ghStatus");
+
+    let pendingAutoplayRetry = false;
 
     function formatLetterText(raw) {
       return String(raw || "").replace(/\*\*/g, "").trim();
@@ -616,23 +587,27 @@
 
     function renderPlaylistUI() {
       const list = Array.isArray(state.playlist) && state.playlist.length ? state.playlist : defaults.playlist;
+      state.defaultTrack = Math.max(0, Math.min(list.length - 1, Number(state.defaultTrack) || 0));
       state.currentTrack = Math.max(0, Math.min(list.length - 1, Number(state.currentTrack) || 0));
 
-      playlistSelect.innerHTML = list.map((t, i) =>
-        `<option value="${i}" ${i === state.currentTrack ? "selected" : ""}>${i + 1}. ${t.title || "Untitled"}</option>`
-      ).join("");
+      playlistSelect.innerHTML = list.map((t, i) => {
+        const star = i === state.defaultTrack ? " ★" : "";
+        return `<option value="${i}" ${i === state.currentTrack ? "selected" : ""}>${i + 1}. ${t.title || "Untitled"}${star}</option>`;
+      }).join("");
 
       playlistEditor.innerHTML = list.map((t, i) => {
         const displayUrl = (!t.url || t.url.startsWith("blob:")) ? "" : t.url;
+        const isDefault = i === state.defaultTrack;
         return `
           <div class="track-row">
             <input type="text" data-idx="${i}" data-field="title" value="${(t.title || "").replace(/"/g, "&quot;")}" placeholder="গান ${i + 1}" />
             <input type="url" data-idx="${i}" data-field="url" value="${displayUrl.replace(/"/g, "&quot;")}" placeholder="https://.../song.mp3" />
-            <label class="btn btn-yes" style="padding:6px 9px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
+            <button type="button" class="btn ${isDefault ? "btn-active-star" : "btn-ghost"}" data-default="${i}" style="padding:6px 8px; font-size:0.75rem;" title="ডিফল্ট অটো-প্লে গান">★</button>
+            <label class="btn btn-yes" style="padding:6px 8px; font-size:0.75rem; margin:0; cursor:pointer;" title="GitHub-এ আপলোড">
               ⬆
               <input type="file" accept="audio/*" data-upload-idx="${i}" style="display:none;" />
             </label>
-            <button type="button" class="btn btn-ghost" data-del="${i}" style="padding:6px 9px;">✕</button>
+            <button type="button" class="btn btn-ghost" data-del="${i}" style="padding:6px 8px;">✕</button>
           </div>
         `;
       }).join("");
@@ -643,7 +618,19 @@
           const field = e.target.dataset.field;
           state.playlist[idx][field] = e.target.value.trim();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          playlistSelect.options[idx].textContent = `${idx + 1}. ${state.playlist[idx].title || "Untitled"}`;
+          const star = idx === state.defaultTrack ? " ★" : "";
+          playlistSelect.options[idx].textContent = `${idx + 1}. ${state.playlist[idx].title || "Untitled"}${star}`;
+        });
+      });
+
+      playlistEditor.querySelectorAll("button[data-default]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.default);
+          state.defaultTrack = idx;
+          state.currentTrack = idx;
+          syncUI();
+          loadTrack(idx, true);
+          uploadStatus.textContent = `গান ${idx + 1} ডিফল্ট অটো-প্লে হিসেবে সেট হয়েছে! ★ এখন 'Push to GitHub' চাপো।`;
         });
       });
 
@@ -657,10 +644,11 @@
           try {
             const pagesUrl = await uploadAudioToGithub(file, idx);
             state.playlist[idx] = { title, url: pagesUrl };
+            state.defaultTrack = idx;
             state.currentTrack = idx;
             syncUI();
             loadTrack(idx, false);
-            uploadStatus.textContent = `গান ${idx + 1} সফলভাবে আপলোড হয়েছে! ✅ এখন ওপরে 'Push to GitHub' চাপো।`;
+            uploadStatus.textContent = `গান ${idx + 1} আপলোড ও ডিফল্ট সেট হয়েছে! ✅ এবার 'Push to GitHub' চাপো।`;
           } catch (err) {
             uploadStatus.textContent = `ব্যর্থ: ${err.message}`;
           }
@@ -670,7 +658,9 @@
       playlistEditor.querySelectorAll("button[data-del]").forEach(btn => {
         btn.addEventListener("click", () => {
           if (state.playlist.length <= 1) return;
-          state.playlist.splice(Number(btn.dataset.del), 1);
+          const delIdx = Number(btn.dataset.del);
+          state.playlist.splice(delIdx, 1);
+          if (state.defaultTrack >= state.playlist.length) state.defaultTrack = 0;
           syncUI();
         });
       });
@@ -700,11 +690,13 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (autoplay) {
         bgAudio.play().then(() => {
+          pendingAutoplayRetry = false;
           toggleAudioBtn.textContent = "⏸ Pause";
-          audioStatus.textContent = `বাজছে: ${track.title || "Song"}`;
+          audioStatus.textContent = `অটো বাজছে: ${track.title || "Song"}`;
         }).catch(() => {
+          pendingAutoplayRetry = true;
           toggleAudioBtn.textContent = "▶ Play";
-          audioStatus.textContent = "আবার Play চাপো বা ১-২ মিনিট পর চেষ্টা করো।";
+          audioStatus.textContent = "পেজে যেকোনো জায়গায় টাচ/ক্লিক করলে গান শুরু হবে।";
         });
       }
     }
@@ -835,6 +827,7 @@
       }
       if (bgAudio.paused) {
         bgAudio.play().then(() => {
+          pendingAutoplayRetry = false;
           toggleAudioBtn.textContent = "⏸ Pause";
           audioStatus.textContent = `বাজছে: ${state.playlist[state.currentTrack].title || "Song"}`;
         }).catch(() => {
@@ -842,6 +835,7 @@
         });
       } else {
         bgAudio.pause();
+        pendingAutoplayRetry = false;
         toggleAudioBtn.textContent = "▶ Play";
         audioStatus.textContent = "পজ করা হয়েছে।";
       }
@@ -877,6 +871,18 @@
       bgAudio.play().catch(() => {});
     });
 
+    function unlockAutoplayOnGesture() {
+      if (!pendingAutoplayRetry || !bgAudio.src) return;
+      bgAudio.play().then(() => {
+        pendingAutoplayRetry = false;
+        toggleAudioBtn.textContent = "⏸ Pause";
+        const cur = state.playlist[state.currentTrack];
+        audioStatus.textContent = `বাজছে: ${(cur && cur.title) || "Song"}`;
+      }).catch(() => {});
+    }
+    document.addEventListener("pointerdown", unlockAutoplayOnGesture, { passive: true });
+    document.addEventListener("keydown", unlockAutoplayOnGesture, { passive: true });
+
     quickVolumeRange.addEventListener("input", (e) => setVolume(e.target.value));
     adminVolumeRange.addEventListener("input", (e) => setVolume(e.target.value));
 
@@ -894,6 +900,7 @@
 
       const exportState = {
         ...state,
+        currentTrack: state.defaultTrack,
         ghToken: "",
         bgMediaUrl: state.bgMediaUrl && state.bgMediaUrl.startsWith("blob:") ? "" : state.bgMediaUrl,
         playlist: state.playlist.map(t => ({
@@ -1094,7 +1101,14 @@
     giftModal.classList.remove("open");
     unlocked = false;
     syncUI();
+
+    const startIdx = Number.isInteger(state.defaultTrack) ? state.defaultTrack : 0;
+    const firstValidIdx = state.playlist[startIdx] && state.playlist[startIdx].url
+      ? startIdx
+      : state.playlist.findIndex(t => t && t.url && t.url.trim());
+    if (firstValidIdx !== -1) {
+      loadTrack(firstValidIdx, true);
+    }
   </script>
-
-
-</body></html>
+</body>
+</html>
